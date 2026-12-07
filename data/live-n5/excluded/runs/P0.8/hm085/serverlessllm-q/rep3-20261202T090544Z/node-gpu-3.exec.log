@@ -1,0 +1,2 @@
+scp: Connection closed
+ERROR: could not copy delete_checkpoint.sh to serving-worker-gpu-3

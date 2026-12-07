@@ -1,0 +1,18 @@
+[08:52:33] run p06-hm055-ragl/20261202T085227Z
+[08:52:33] launch[serving-worker-gpu-1]: scripts/phase2-handoff.sh --node serving-worker-gpu-1 --op-id p06-hm055-ragl-20261202T085227Z__gpu-1 --gpu-id 0 --isvc-name ragl-qwen25-3b-ragl-gpu-1 --model qwen25-3b --runtime vllm --train-batch 32 --recall-barrier results/executor/p06-hm055-ragl/20261202T085227Z/gates/barrier.serving-worker-gpu-1 --stage-done results/executor/p06-hm055-ragl/20261202T085227Z/gates/stage-done.serving-worker-gpu-1.touch
+[08:52:33] train[serving-worker-gpu-3] (candidate, not recalled; trains until stopped): scripts/phase2-handoff.sh --node serving-worker-gpu-3 --op-id p06-hm055-ragl-20261202T085227Z__gpu-3__train --gpu-id 0 --isvc-name ragl-qwen25-3b-ragl-gpu-3 --model qwen25-3b --runtime vllm --train-batch 32 --recall-barrier results/executor/p06-hm055-ragl/20261202T085227Z/gates/barrier.serving-worker-gpu-3
+[08:52:33] waiting for all candidates to reach steady state (barrier)...
+[08:53:05] t0 fixed at 1796201585.456 (wall clock) — all 2 candidate(s) at steady state
+[08:56:25] t0+199.900s: releasing recall barrier for serving-worker-gpu-1
+[09:03:05] stopping trainer on serving-worker-gpu-3 (t0+600.0s)
+[09:05:01] serving-worker-gpu-1: phase2-handoff.sh ok — log: logs/p06-hm055-ragl-20261202T085227Z__gpu-1.exec.log
+[09:05:01] serving-worker-gpu-3: trainer stopped (exit 143) — log: logs/p06-hm055-ragl-20261202T085227Z__gpu-3__train.exec.log
+[09:05:01] summary written: results/executor/p06-hm055-ragl/20261202T085227Z/summary.json
+[09:05:01]   serving-worker-gpu-1: predicted=400.0 measured=714.068 lock_wait=None deadline_met=False
+[09:05:01]   serving-worker-gpu-3: trained 600.0 s after t0 (not recalled)
+[09:05:01]   capacity at deadline: measured 0.0 / predicted 38.0 rps, target 32.5
+[09:05:01] cleanup: deleting ISVC ragl-qwen25-3b-ragl-gpu-1
+[09:05:01] cleanup: uncordoning serving-worker-gpu-1 (best-effort, phase2-handoff.sh should have already)
+[09:05:01] cleanup: uncordoning serving-worker-gpu-3 (best-effort, phase2-handoff.sh should have already)
+[09:05:01] cleanup: releasing leases on ['serving-worker-gpu-1', 'serving-worker-gpu-3']
+[09:05:04] cleanup: verified clean (attempt 1)

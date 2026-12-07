@@ -1,0 +1,5 @@
+[04:40:46] run results/rev1-n5/P0.6/hm085-median/ragl/rep1-20261204T044046Z
+[04:40:50] python3 -m executor runs/p06/plans/p06-hm085-median-ragl.json --serve-until horizon --serve-grace 35 --run-id 20261204T044046Z
+[04:41:19] t0 1796359279.207
+[04:41:21] control RTT 48 ms (min of 5); GO at t0+399.976s
+[04:41:55] signal 15: stopping executor (it cleans up) and load generator

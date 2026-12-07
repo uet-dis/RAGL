@@ -1,0 +1,6 @@
+[04:25:44] run results/rev1-n5/P0.6/hm085-median/ragl/rep1-20261204T042544Z
+[04:25:47] python3 -m executor runs/p06/plans/p06-hm085-median-ragl.json --serve-until horizon --serve-grace 35 --run-id 20261204T042544Z
+[04:26:16] t0 1796358376.547
+[04:26:18] control RTT 47 ms (min of 5); GO at t0+399.976s
+[04:32:43] serving-worker-gpu-1 ready at t0+386.9s, routed from t0+387.3s
+[04:40:45] executor exit 1, load generator exit 0

@@ -1,0 +1,5 @@
+[08:52:27] run results/rev1-n5/P0.6/hm055/ragl/rep1-20261202T085227Z
+[08:52:31] python3 -m executor runs/p06/plans/p06-hm055-ragl.json --serve-until horizon --serve-grace 35 --run-id 20261202T085227Z
+[08:53:05] t0 1796201585.456
+[08:53:07] control RTT 42 ms (min of 5); GO at t0+399.979s
+[09:05:04] executor exit 0, load generator exit 0

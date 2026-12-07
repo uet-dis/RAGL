@@ -1,0 +1,10 @@
+[07:27:19] clock: node−operator offset 33ms (rtt 120ms)
+[07:27:20] identity: serving-worker-gpu-3/gpu0 = GPU-330c4213-1f4f-71ce-5eda-4f22bd98b57f; model qwen25-3b sha256:6f8c9533f1f77dbbe3f0675ab9b09e4a403343918235a511111d9e8b3c49a84e (9 files)
+[07:27:20] Step 0: cordon serving-worker-gpu-3
+node/serving-worker-gpu-3 cordoned
+[07:27:21]   ownership: serving-worker-gpu-3 -> training, epoch 325
+[07:27:21] Step 1: start training on serving-worker-gpu-3 gpu=0
+e6b28c2ffe2ccf6bc3f1d12f5e6eabadb7fb62caeee1fcf3508863458fe8cb37
+[07:27:21]   waiting for steady state (first throughput log, ≤935s)
+mux_client_request_session: read from master failed: Broken pipe
+node/serving-worker-gpu-3 uncordoned

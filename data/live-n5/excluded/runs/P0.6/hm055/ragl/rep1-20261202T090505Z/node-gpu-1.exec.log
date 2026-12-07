@@ -1,0 +1,10 @@
+[09:05:13] clock: node−operator offset 28ms (rtt 115ms)
+[09:05:15] identity: serving-worker-gpu-1/gpu0 = GPU-e1714f0e-ab49-363d-d89d-95d7392fdcdc; model qwen25-3b sha256:6f8c9533f1f77dbbe3f0675ab9b09e4a403343918235a511111d9e8b3c49a84e (9 files)
+[09:05:15] Step 0: cordon serving-worker-gpu-1
+node/serving-worker-gpu-1 cordoned
+[09:05:16]   ownership: serving-worker-gpu-1 -> training, epoch 332
+[09:05:16] Step 1: start training on serving-worker-gpu-1 gpu=0
+cf367fece6f47a57bfb5c137236574580c265b0be0ef922d03b428cf765a47e7
+[09:05:17]   waiting for steady state (first throughput log, ≤919s)
+[09:05:37]   steady; waiting at recall barrier results/executor/p06-hm055-ragl/20261202T090505Z/gates/barrier.serving-worker-gpu-1
+node/serving-worker-gpu-1 uncordoned

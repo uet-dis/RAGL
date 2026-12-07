@@ -1,0 +1,6 @@
+[09:14:07] run results/rev1-n5/P0.6/hm055/serverlessllm/rep1-20261204T091407Z
+[09:14:11] python3 -m executor runs/p06/plans/p06-hm055-serverlessllm.json --serve-until horizon --serve-grace 35 --run-id 20261204T091407Z
+[09:14:42] t0 1796375682.293
+[09:14:43] control RTT 48 ms (min of 5); GO at t0+399.976s
+[09:21:22] serving-worker-gpu-1 ready at t0+399.9s, routed from t0+400.2s
+[09:21:29] signal 15: stopping executor (it cleans up) and load generator

@@ -1,0 +1,33 @@
+RAGL experiment shell. INVENTORY=gpu-inventory.yaml
+0 valid runs already, 50 to go (~600 min)
+[1/50] hm055 ragl,startup,capfirst rep 1 (attempt 1)
+[08:15:40] run results/rev1-n5/P0.6/hm055/ragl/rep1-20261202T081540Z
+run invalid (exit 2); aborts in a row: 1
+[1/50] hm055 ragl,startup,capfirst rep 1 (attempt 2)
+[08:15:42] run results/rev1-n5/P0.6/hm055/ragl/rep1-20261202T081542Z
+run invalid (exit 2); aborts in a row: 2
+STOP: two invalid runs in a row
+0 valid runs already, 10 to go (~120 min)
+[1/10] hm085 serverlessllm-q rep 3 (attempt 1)
+[08:15:43] run results/rev1-n5/P0.8/hm085/serverlessllm-q/rep3-20261202T081543Z
+run invalid (exit 2); aborts in a row: 1
+[1/10] hm085 serverlessllm-q rep 3 (attempt 2)
+[08:15:45] run results/rev1-n5/P0.8/hm085/serverlessllm-q/rep3-20261202T081545Z
+run invalid (exit 2); aborts in a row: 2
+STOP: two invalid runs in a row
+0 valid runs already, 50 to go (~600 min)
+[1/50] hm055 ragl,startup,capfirst rep 1 (attempt 1)
+[08:15:46] run results/rev1-n5/P0.6/hm055/ragl/rep1-20261202T081546Z
+run invalid (exit 2); aborts in a row: 1
+[1/50] hm055 ragl,startup,capfirst rep 1 (attempt 2)
+[08:15:47] run results/rev1-n5/P0.6/hm055/ragl/rep1-20261202T081547Z
+run invalid (exit 2); aborts in a row: 2
+STOP: two invalid runs in a row
+0 valid runs already, 10 to go (~120 min)
+[1/10] hm085 serverlessllm-q rep 3 (attempt 1)
+[08:15:49] run results/rev1-n5/P0.8/hm085/serverlessllm-q/rep3-20261202T081549Z
+run invalid (exit 2); aborts in a row: 1
+[1/10] hm085 serverlessllm-q rep 3 (attempt 2)
+[08:15:50] run results/rev1-n5/P0.8/hm085/serverlessllm-q/rep3-20261202T081550Z
+run invalid (exit 2); aborts in a row: 2
+STOP: two invalid runs in a row

@@ -1,0 +1,8 @@
+event {"event": "pong", "n": "0"}
+event {"event": "waiting", "requests": 6560, "lambda_rps": 32.5}
+event {"event": "pong", "n": "1"}
+event {"event": "pong", "n": "2"}
+event {"event": "pong", "n": "3"}
+event {"event": "pong", "n": "4"}
+event {"event": "start", "epoch": 1796201985.4577048}
+event {"event": "end", "sent": {}}

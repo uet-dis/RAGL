@@ -1,0 +1,12 @@
+[09:05:49] run p08-hm085-serverlessllm-q/20261202T090544Z
+[09:05:49] launch[serving-worker-gpu-3]: scripts/phase2-handoff.sh --node serving-worker-gpu-3 --op-id p08-hm085-serverlessllm-q-20261202T090544Z__gpu-3 --gpu-id 0 --isvc-name ragl-qwen25-3b-serverlessllm-q-gpu-3 --model qwen25-3b --runtime vllm --train-batch 32 --recall-barrier results/executor/p08-hm085-serverlessllm-q/20261202T090544Z/gates/barrier.serving-worker-gpu-3 --stage-done results/executor/p08-hm085-serverlessllm-q/20261202T090544Z/gates/stage-done.serving-worker-gpu-3.touch
+[09:05:49] launch[serving-worker-gpu-1]: scripts/phase2-handoff.sh --node serving-worker-gpu-1 --op-id p08-hm085-serverlessllm-q-20261202T090544Z__gpu-1 --gpu-id 0 --isvc-name ragl-qwen25-3b-serverlessllm-q-gpu-1 --model qwen25-3b --runtime vllm --train-batch 32 --recall-barrier results/executor/p08-hm085-serverlessllm-q/20261202T090544Z/gates/barrier.serving-worker-gpu-1 --stage-after results/executor/p08-hm085-serverlessllm-q/20261202T090544Z/gates/stage-done.serving-worker-gpu-3.touch --stage-done results/executor/p08-hm085-serverlessllm-q/20261202T090544Z/gates/stage-done.serving-worker-gpu-1.touch
+[09:05:49] waiting for all candidates to reach steady state (barrier)...
+[09:06:14] ERRORS before t0 was fixed: {'serving-worker-gpu-3': 'phase2-handoff.sh exited 1 before reaching steady state (see logs/p08-hm085-serverlessllm-q-20261202T090544Z__gpu-3.exec.log)'}
+[09:06:14] cleanup: terminating phase2-handoff.sh for serving-worker-gpu-1
+[09:06:16] cleanup: deleting ISVC ragl-qwen25-3b-serverlessllm-q-gpu-1
+[09:06:16] cleanup: deleting ISVC ragl-qwen25-3b-serverlessllm-q-gpu-3
+[09:06:16] cleanup: uncordoning serving-worker-gpu-3 (best-effort, phase2-handoff.sh should have already)
+[09:06:16] cleanup: uncordoning serving-worker-gpu-1 (best-effort, phase2-handoff.sh should have already)
+[09:06:16] cleanup: releasing leases on ['serving-worker-gpu-1', 'serving-worker-gpu-3']
+[09:06:20] cleanup: verified clean (attempt 1)

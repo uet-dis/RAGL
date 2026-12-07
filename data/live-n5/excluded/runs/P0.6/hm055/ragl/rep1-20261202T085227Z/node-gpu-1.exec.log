@@ -1,0 +1,38 @@
+[08:52:38] clock: node−operator offset 23ms (rtt 109ms)
+[08:52:39] identity: serving-worker-gpu-1/gpu0 = GPU-e1714f0e-ab49-363d-d89d-95d7392fdcdc; model qwen25-3b sha256:6f8c9533f1f77dbbe3f0675ab9b09e4a403343918235a511111d9e8b3c49a84e (9 files)
+[08:52:39] Step 0: cordon serving-worker-gpu-1
+node/serving-worker-gpu-1 cordoned
+[08:52:41]   ownership: serving-worker-gpu-1 -> training, epoch 330
+[08:52:41] Step 1: start training on serving-worker-gpu-1 gpu=0
+17e033fd6abb41d034abec61972e285481d4127e1cb5df3967525348879d5c07
+[08:52:41]   waiting for steady state (first throughput log, ≤919s)
+[08:53:05]   steady; waiting at recall barrier results/executor/p06-hm055-ragl/20261202T085227Z/gates/barrier.serving-worker-gpu-1
+[08:56:25] Step 2: recall (SIGTERM)
+[08:56:26] Step 3a: waiting for checkpoint
+[08:56:28] Step 3b: uploading checkpoint to ragl-checkpoints/p06-hm055-ragl-20261202T085227Z__gpu-1
+  uploaded config.json -> ragl-checkpoints/p06-hm055-ragl-20261202T085227Z__gpu-1/config.json
+  uploaded model.safetensors -> ragl-checkpoints/p06-hm055-ragl-20261202T085227Z__gpu-1/model.safetensors
+  uploaded optimizer.pt -> ragl-checkpoints/p06-hm055-ragl-20261202T085227Z__gpu-1/optimizer.pt
+  uploaded rng_state.pth -> ragl-checkpoints/p06-hm055-ragl-20261202T085227Z__gpu-1/rng_state.pth
+  uploaded scheduler.pt -> ragl-checkpoints/p06-hm055-ragl-20261202T085227Z__gpu-1/scheduler.pt
+  uploaded special_tokens_map.json -> ragl-checkpoints/p06-hm055-ragl-20261202T085227Z__gpu-1/special_tokens_map.json
+  uploaded tokenizer.json -> ragl-checkpoints/p06-hm055-ragl-20261202T085227Z__gpu-1/tokenizer.json
+  uploaded tokenizer_config.json -> ragl-checkpoints/p06-hm055-ragl-20261202T085227Z__gpu-1/tokenizer_config.json
+  uploaded trainer_state.json -> ragl-checkpoints/p06-hm055-ragl-20261202T085227Z__gpu-1/trainer_state.json
+  uploaded training_args.bin -> ragl-checkpoints/p06-hm055-ragl-20261202T085227Z__gpu-1/training_args.bin
+  uploaded vocab.txt -> ragl-checkpoints/p06-hm055-ragl-20261202T085227Z__gpu-1/vocab.txt
+upload complete: 11 files -> ragl-checkpoints/p06-hm055-ragl-20261202T085227Z__gpu-1/
+[08:56:36] Step 4a: removing trainer container
+[08:56:36] Step 4b: CUDA fence (3 clean polls × 1s)
+[08:56:39] Step 5: transfer serving-worker-gpu-1 to serving
+[08:56:40]   ownership: serving-worker-gpu-1 -> serving, epoch 331
+node/serving-worker-gpu-1 uncordoned
+[08:56:41] Step 6: applying InferenceService ragl/ragl-qwen25-3b-ragl-gpu-1 on serving-worker-gpu-1
+inferenceservice.serving.kserve.io/ragl-qwen25-3b-ragl-gpu-1 created
+[08:56:42]   waiting for storage-initializer (model pull from S3)
+[08:57:20]   still waiting (poll 30): reason='' rc=0
+[08:57:39]   waiting for model load in kserve-container
+[09:04:55] Step 7: waiting for InferenceService Ready
+[09:04:56] Step 8: 10 warm-up requests to <cluster-ip>
+[09:04:59] Handoff complete (epoch 331). Log: scripts/../logs/p06-hm055-ragl-20261202T085227Z__gpu-1.jsonl
+delete complete: 11 object(s) removed <- ragl-checkpoints/p06-hm055-ragl-20261202T085227Z__gpu-1/

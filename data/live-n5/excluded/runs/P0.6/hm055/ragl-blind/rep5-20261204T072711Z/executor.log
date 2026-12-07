@@ -1,0 +1,13 @@
+[07:27:17] run p06-hm055-ragl-blind/20261204T072711Z
+[07:27:17] launch[serving-worker-gpu-1]: scripts/phase2-handoff.sh --node serving-worker-gpu-1 --op-id p06-hm055-ragl-blind-20261204T072711Z__gpu-1 --gpu-id 0 --isvc-name ragl-qwen25-3b-ragl-blind-gpu-1 --model qwen25-3b --runtime vllm --train-batch 32 --recall-barrier results/executor/p06-hm055-ragl-blind/20261204T072711Z/gates/barrier.serving-worker-gpu-1 --stage-done results/executor/p06-hm055-ragl-blind/20261204T072711Z/gates/stage-done.serving-worker-gpu-1.touch
+[07:27:17] launch[serving-worker-gpu-3]: scripts/phase2-handoff.sh --node serving-worker-gpu-3 --op-id p06-hm055-ragl-blind-20261204T072711Z__gpu-3 --gpu-id 0 --isvc-name ragl-qwen25-3b-ragl-blind-gpu-3 --model qwen25-3b --runtime vllm --train-batch 32 --recall-barrier results/executor/p06-hm055-ragl-blind/20261204T072711Z/gates/barrier.serving-worker-gpu-3 --stage-after results/executor/p06-hm055-ragl-blind/20261204T072711Z/gates/stage-done.serving-worker-gpu-1.touch --stage-done results/executor/p06-hm055-ragl-blind/20261204T072711Z/gates/stage-done.serving-worker-gpu-3.touch
+[07:27:17] waiting for all candidates to reach steady state (barrier)...
+[07:28:26] received signal 15, cleaning up...
+[07:28:26] cleanup: terminating phase2-handoff.sh for serving-worker-gpu-1
+[07:28:26] cleanup: terminating phase2-handoff.sh for serving-worker-gpu-3
+[07:28:32] cleanup: deleting ISVC ragl-qwen25-3b-ragl-blind-gpu-1
+[07:28:32] cleanup: deleting ISVC ragl-qwen25-3b-ragl-blind-gpu-3
+[07:28:32] cleanup: uncordoning serving-worker-gpu-1 (best-effort, phase2-handoff.sh should have already)
+[07:28:32] cleanup: uncordoning serving-worker-gpu-3 (best-effort, phase2-handoff.sh should have already)
+[07:28:32] cleanup: releasing leases on ['serving-worker-gpu-1', 'serving-worker-gpu-3']
+[07:28:36] cleanup: verified clean (attempt 1)

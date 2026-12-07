@@ -1,0 +1,3 @@
+[16:40:59] run results/rev1-n5/P0.6/hm085/startup/rep1-20261204T164059Z
+[16:41:03] python3 -m executor runs/p06/plans/p06-hm085-startup.json --serve-until horizon --serve-grace 35 --run-id 20261204T164059Z
+[16:41:20] executor ended before t0 (exit 1)

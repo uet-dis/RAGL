@@ -1,0 +1,16 @@
+[09:14:14] run p06-hm055-serverlessllm/20261204T091407Z
+[09:14:14] launch[serving-worker-gpu-1]: scripts/phase2-handoff.sh --node serving-worker-gpu-1 --op-id p06-hm055-serverlessllm-20261204T091407Z__gpu-1 --gpu-id 0 --isvc-name ragl-qwen25-3b-serverlessllm-gpu-1 --model qwen25-3b --runtime vllm --train-batch 32 --recall-barrier results/executor/p06-hm055-serverlessllm/20261204T091407Z/gates/barrier.serving-worker-gpu-1 --stage-done results/executor/p06-hm055-serverlessllm/20261204T091407Z/gates/stage-done.serving-worker-gpu-1.touch
+[09:14:14] launch[serving-worker-gpu-3]: scripts/phase2-handoff.sh --node serving-worker-gpu-3 --op-id p06-hm055-serverlessllm-20261204T091407Z__gpu-3 --gpu-id 0 --isvc-name ragl-qwen25-3b-serverlessllm-gpu-3 --model qwen25-3b --runtime vllm --train-batch 32 --recall-barrier results/executor/p06-hm055-serverlessllm/20261204T091407Z/gates/barrier.serving-worker-gpu-3 --stage-after results/executor/p06-hm055-serverlessllm/20261204T091407Z/gates/stage-done.serving-worker-gpu-1.touch --stage-done results/executor/p06-hm055-serverlessllm/20261204T091407Z/gates/stage-done.serving-worker-gpu-3.touch
+[09:14:14] waiting for all candidates to reach steady state (barrier)...
+[09:14:42] t0 fixed at 1796375682.293 (wall clock) — all 2 candidate(s) at steady state
+[09:18:02] t0+199.900s: releasing recall barrier for serving-worker-gpu-1
+[09:18:34] t0+231.998s: releasing recall barrier for serving-worker-gpu-3
+[09:21:24] serving-worker-gpu-1: phase2-handoff.sh ok — log: logs/p06-hm055-serverlessllm-20261204T091407Z__gpu-1.exec.log
+[09:21:29] received signal 15, cleaning up...
+[09:21:29] cleanup: terminating phase2-handoff.sh for serving-worker-gpu-3
+[09:21:32] cleanup: deleting ISVC ragl-qwen25-3b-serverlessllm-gpu-1
+[09:21:32] cleanup: deleting ISVC ragl-qwen25-3b-serverlessllm-gpu-3
+[09:21:32] cleanup: uncordoning serving-worker-gpu-1 (best-effort, phase2-handoff.sh should have already)
+[09:21:32] cleanup: uncordoning serving-worker-gpu-3 (best-effort, phase2-handoff.sh should have already)
+[09:21:32] cleanup: releasing leases on ['serving-worker-gpu-1', 'serving-worker-gpu-3']
+[09:21:36] cleanup: verified clean (attempt 1)

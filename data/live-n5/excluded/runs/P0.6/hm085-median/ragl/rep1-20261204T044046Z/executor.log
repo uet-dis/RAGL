@@ -1,0 +1,14 @@
+[04:40:52] run p06-hm085-median-ragl/20261204T044046Z
+[04:40:52] launch[serving-worker-gpu-1]: scripts/phase2-handoff.sh --node serving-worker-gpu-1 --op-id p06-hm085-median-ragl-20261204T044046Z__gpu-1 --gpu-id 0 --isvc-name ragl-qwen25-3b-ragl-gpu-1 --model qwen25-3b --runtime vllm --train-batch 32 --recall-barrier results/executor/p06-hm085-median-ragl/20261204T044046Z/gates/barrier.serving-worker-gpu-1 --stage-done results/executor/p06-hm085-median-ragl/20261204T044046Z/gates/stage-done.serving-worker-gpu-1.touch
+[04:40:52] launch[serving-worker-gpu-3]: scripts/phase2-handoff.sh --node serving-worker-gpu-3 --op-id p06-hm085-median-ragl-20261204T044046Z__gpu-3 --gpu-id 0 --isvc-name ragl-qwen25-3b-ragl-gpu-3 --model qwen25-3b --runtime vllm --train-batch 32 --recall-barrier results/executor/p06-hm085-median-ragl/20261204T044046Z/gates/barrier.serving-worker-gpu-3 --stage-after results/executor/p06-hm085-median-ragl/20261204T044046Z/gates/stage-done.serving-worker-gpu-1.touch --stage-done results/executor/p06-hm085-median-ragl/20261204T044046Z/gates/stage-done.serving-worker-gpu-3.touch
+[04:40:52] waiting for all candidates to reach steady state (barrier)...
+[04:41:19] t0 fixed at 1796359279.207 (wall clock) — all 2 candidate(s) at steady state
+[04:41:55] received signal 15, cleaning up...
+[04:41:55] cleanup: terminating phase2-handoff.sh for serving-worker-gpu-1
+[04:41:55] cleanup: terminating phase2-handoff.sh for serving-worker-gpu-3
+[04:41:57] cleanup: deleting ISVC ragl-qwen25-3b-ragl-gpu-1
+[04:41:57] cleanup: deleting ISVC ragl-qwen25-3b-ragl-gpu-3
+[04:41:57] cleanup: uncordoning serving-worker-gpu-1 (best-effort, phase2-handoff.sh should have already)
+[04:41:57] cleanup: uncordoning serving-worker-gpu-3 (best-effort, phase2-handoff.sh should have already)
+[04:41:57] cleanup: releasing leases on ['serving-worker-gpu-1', 'serving-worker-gpu-3']
+[04:42:02] cleanup: verified clean (attempt 1)

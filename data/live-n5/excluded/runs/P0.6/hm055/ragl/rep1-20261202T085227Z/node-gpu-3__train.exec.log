@@ -1,0 +1,11 @@
+[08:52:40] clock: node−operator offset 25ms (rtt 107ms)
+[08:52:40] identity: serving-worker-gpu-3/gpu0 = GPU-330c4213-1f4f-71ce-5eda-4f22bd98b57f; model qwen25-3b sha256:6f8c9533f1f77dbbe3f0675ab9b09e4a403343918235a511111d9e8b3c49a84e (9 files)
+[08:52:40] Step 0: cordon serving-worker-gpu-3
+node/serving-worker-gpu-3 cordoned
+[08:52:42]   ownership: serving-worker-gpu-3 -> training, epoch 306
+[08:52:42] Step 1: start training on serving-worker-gpu-3 gpu=0
+c9bf96157e15568ac99c03fbceb874ff49f484758156cc1f6830d3ed67c4fabd
+[08:52:42]   waiting for steady state (first throughput log, ≤1320s)
+[08:52:59]   steady; waiting at recall barrier results/executor/p06-hm055-ragl/20261202T085227Z/gates/barrier.serving-worker-gpu-3
+node/serving-worker-gpu-3 uncordoned
+[09:03:11]   warning: host checkpoint delete failed for serving-worker-gpu-3:/tmp/ragl-checkpoints/p06-hm055-ragl-20261202T085227Z__gpu-3__train (left in place)

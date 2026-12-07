@@ -1,0 +1,9 @@
+event {"event": "pong", "n": "0"}
+event {"event": "waiting", "requests": 10076, "lambda_rps": 50.1}
+event {"event": "pong", "n": "1"}
+event {"event": "pong", "n": "2"}
+event {"event": "pong", "n": "3"}
+event {"event": "pong", "n": "4"}
+event {"event": "ADD", "name": "ragl-qwen25-3b-ragl-gpu-1", "epoch": 1796358763.8930185}
+event {"event": "start", "epoch": 1796358776.545182}
+event {"event": "end", "sent": {"ragl-qwen25-3b-ragl-gpu-1": 10076}}

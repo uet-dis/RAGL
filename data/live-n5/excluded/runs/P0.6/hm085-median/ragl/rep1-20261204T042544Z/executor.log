@@ -1,0 +1,19 @@
+[04:25:49] run p06-hm085-median-ragl/20261204T042544Z
+[04:25:49] launch[serving-worker-gpu-1]: scripts/phase2-handoff.sh --node serving-worker-gpu-1 --op-id p06-hm085-median-ragl-20261204T042544Z__gpu-1 --gpu-id 0 --isvc-name ragl-qwen25-3b-ragl-gpu-1 --model qwen25-3b --runtime vllm --train-batch 32 --recall-barrier results/executor/p06-hm085-median-ragl/20261204T042544Z/gates/barrier.serving-worker-gpu-1 --stage-done results/executor/p06-hm085-median-ragl/20261204T042544Z/gates/stage-done.serving-worker-gpu-1.touch
+[04:25:49] launch[serving-worker-gpu-3]: scripts/phase2-handoff.sh --node serving-worker-gpu-3 --op-id p06-hm085-median-ragl-20261204T042544Z__gpu-3 --gpu-id 0 --isvc-name ragl-qwen25-3b-ragl-gpu-3 --model qwen25-3b --runtime vllm --train-batch 32 --recall-barrier results/executor/p06-hm085-median-ragl/20261204T042544Z/gates/barrier.serving-worker-gpu-3 --stage-after results/executor/p06-hm085-median-ragl/20261204T042544Z/gates/stage-done.serving-worker-gpu-1.touch --stage-done results/executor/p06-hm085-median-ragl/20261204T042544Z/gates/stage-done.serving-worker-gpu-3.touch
+[04:25:49] waiting for all candidates to reach steady state (barrier)...
+[04:26:16] t0 fixed at 1796358376.547 (wall clock) — all 2 candidate(s) at steady state
+[04:29:25] t0+188.517s: releasing recall barrier for serving-worker-gpu-1
+[04:30:12] t0+235.509s: releasing recall barrier for serving-worker-gpu-3
+[04:32:45] serving-worker-gpu-1: phase2-handoff.sh ok — log: logs/p06-hm085-median-ragl-20261204T042544Z__gpu-1.exec.log
+[04:40:42] serving-worker-gpu-3: phase2-handoff.sh FAILED (exit 1) — log: logs/p06-hm085-median-ragl-20261204T042544Z__gpu-3.exec.log
+[04:40:42] summary written: results/executor/p06-hm085-median-ragl/20261204T042544Z/summary.json
+[04:40:42]   serving-worker-gpu-1: predicted=380.455 measured=386.915 lock_wait=None deadline_met=True
+[04:40:42]   serving-worker-gpu-3: predicted=400.0 measured=None lock_wait=9.469 deadline_met=False
+[04:40:42]   capacity at deadline: measured 38.0 / predicted 59.0 rps, target 50.1
+[04:40:42] cleanup: deleting ISVC ragl-qwen25-3b-ragl-gpu-1
+[04:40:42] cleanup: deleting ISVC ragl-qwen25-3b-ragl-gpu-3
+[04:40:42] cleanup: uncordoning serving-worker-gpu-1 (best-effort, phase2-handoff.sh should have already)
+[04:40:42] cleanup: uncordoning serving-worker-gpu-3 (best-effort, phase2-handoff.sh should have already)
+[04:40:42] cleanup: releasing leases on ['serving-worker-gpu-1', 'serving-worker-gpu-3']
+[04:40:45] cleanup: verified clean (attempt 1)

@@ -52,6 +52,9 @@ capacity. Plans are in `runs/p06/plans/` and `runs/p08/plans/`. Percentiles are 
 an empty TTFT p95/p99 means more than 5 % / 1 % of requests failed, so the value is unbounded.
 Cluster service IPs in `run.json` are replaced with `<cluster-ip>`.
 
+Excluded attempts (infrastructure faults, operator stops), with their logs and replacement runs:
+[`data/live-n5/excluded/`](data/live-n5/excluded/README.md).
+
 ## Layout
 
 | Path | What it is |

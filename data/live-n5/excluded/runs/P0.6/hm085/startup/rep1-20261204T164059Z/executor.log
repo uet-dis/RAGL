@@ -1,0 +1,18 @@
+[16:41:19] cleanup: deleting ISVC ragl-qwen25-3b-startup-gpu-1
+[16:41:19] cleanup: deleting ISVC ragl-qwen25-3b-startup-gpu-3
+[16:41:20] cleanup: verified clean (attempt 1)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "executor/__main__.py", line 198, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "executor/__main__.py", line 143, in main
+    state.leased_nodes = leases.take(context, plan.candidate_nodes) \
+                         ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "executor/leases.py", line 50, in take
+    _kubectl(context, "label", "node", n, f"{LEASE_KEY}={TASK}")
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "executor/leases.py", line 19, in _kubectl
+    raise RuntimeError(f"kubectl {' '.join(args)} failed: {cp.stderr.strip()}")
+RuntimeError: kubectl label node serving-worker-gpu-1 ragl.io/lease=T09 failed: error: context deadline exceeded

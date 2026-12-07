@@ -1,0 +1,15 @@
+[07:25:51] clock: node−operator offset 26ms (rtt 121ms)
+[07:25:52] identity: serving-worker-gpu-3/gpu0 = GPU-330c4213-1f4f-71ce-5eda-4f22bd98b57f; model qwen25-3b sha256:6f8c9533f1f77dbbe3f0675ab9b09e4a403343918235a511111d9e8b3c49a84e (9 files)
+[07:25:52] Step 0: cordon serving-worker-gpu-3
+node/serving-worker-gpu-3 cordoned
+[07:25:53]   ownership: serving-worker-gpu-3 -> training, epoch 324
+[07:25:53] Step 1: start training on serving-worker-gpu-3 gpu=0
+fb5ba450f995b6ae1e9cd18c5b083781215f9f06ceb387e3b9a992525fa7ed1f
+[07:25:53]   waiting for steady state (first throughput log, ≤935s)
+mux_client_request_session: read from master failed: Broken pipe
+{"event": "start", "model": "distilbert-base-uncased", "dataset": "imdb", "max_steps": 9999, "batch_size": 32, "resume_from": null, "seed": 42, "ckpt_every": 0, "eval_every": 0, "ts_ns": 1796369158121562359}
+{"event": "train_begin", "from_step": 0, "ts_ns": 1796369165100895293}
+Some weights of DistilBertForSequenceClassification were not initialized from the model checkpoint at distilbert-base-uncased and are newly initialized: ['classifier.bias', 'classifier.weight', 'pre_classifier.bias', 'pre_classifier.weight']
+You should probably TRAIN this model on a down-stream task to be able to use it for predictions and inference.
+ERROR: trainer exited before reaching steady state
+node/serving-worker-gpu-3 uncordoned
