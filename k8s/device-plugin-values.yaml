@@ -1,0 +1,24 @@
+# NVIDIA k8s-device-plugin Helm values — vanilla whole-GPU mode for RAGL experiments.
+# HAMi must be disabled before applying (remove hami-device-plugin DaemonSet and hami-scheduler).
+# Apply: helm upgrade --install nvidia-device-plugin nvdp/nvidia-device-plugin \
+#          --namespace kube-system --values device-plugin-values.yaml
+#
+# After switch: nodes report nvidia.com/gpu: 1 (physical) not nvidia.com/gpu: 10 (HAMi virtual).
+# Revert: uninstall this, reinstall hami-device-plugin.
+
+runtimeClassName: nvidia
+
+# Use host-managed driver; no GPU Operator.
+compatWithCPUManager: false
+
+# Advertise the full physical GPU as one allocatable unit (no time-slicing).
+sharing:
+  timeSlicing:
+    resources: []
+
+# Allow scheduling on worker GPU nodes only (no control-plane).
+tolerations: []
+
+# Node selector ensures plugin pods run only where GPUs are present.
+nodeSelector:
+  nvidia.com/gpu.present: "true"

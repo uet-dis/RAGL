@@ -1,0 +1,215 @@
+---
+# Copy of the poc's generic FastAPI model server (from an earlier serving prototype),
+# mounted by poc-transformers-runtime as /app. ConfigMaps are namespace-scoped, so the ragl
+# namespace needs its own copy. Keep app.py in sync with the poc.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: model-server-app
+  namespace: ragl
+data:
+  app.py: |
+    import asyncio
+    import json
+    import logging
+    import os
+    import queue
+    import threading
+    import time
+
+    import torch
+    from fastapi import FastAPI, HTTPException
+    from fastapi.responses import StreamingResponse
+    from pydantic import BaseModel
+    from transformers import StoppingCriteria, StoppingCriteriaList, pipeline
+    from transformers.generation.streamers import BaseStreamer
+
+    logging.basicConfig(level=logging.INFO)
+    logger = logging.getLogger("model-server")
+
+    MODEL_NAME = os.environ["MODEL_NAME"]
+    MODEL_REVISION = os.environ["MODEL_REVISION"]
+    MODEL_TASK = os.environ["MODEL_TASK"]
+    MODEL_LABEL = os.environ.get("MODEL_LABEL", MODEL_NAME)
+    # RAGL addition (not in the poc): optional load precision, used by phase1 pass 3 to probe
+    # fp16 vs fp32 fit. Unset/empty keeps the poc behavior (transformers default, fp32).
+    MODEL_DTYPE = os.environ.get("MODEL_DTYPE", "")
+    _DTYPES = {"fp16": torch.float16, "bf16": torch.bfloat16, "fp32": torch.float32}
+    # RAGL addition (T07): set only by ragl-transformers-runtime-accel (image has accelerate).
+    # Loads straight onto the GPU via device_map instead of building the model in host RAM
+    # first, so a model larger than the pod memory limit can still be probed for VRAM fit.
+    # Unset (main runtime): the load path below is unchanged.
+    MODEL_DEVICE_MAP = os.environ.get("MODEL_DEVICE_MAP", "")
+
+    _device = 0 if torch.cuda.is_available() else -1
+
+    app = FastAPI(title=f"model-serving-{MODEL_LABEL}")
+
+    _pipe = None
+    _load_error = None
+    _load_seconds = None
+
+
+    def _load_pipeline():
+        global _pipe, _load_error, _load_seconds
+        start = time.time()
+        try:
+            kwargs = {"torch_dtype": _DTYPES[MODEL_DTYPE]} if MODEL_DTYPE else {}
+            if MODEL_DEVICE_MAP:
+                kwargs["device_map"] = {"": MODEL_DEVICE_MAP}   # e.g. "cuda:0"; no CPU offload
+            else:
+                kwargs["device"] = _device
+            _pipe = pipeline(
+                MODEL_TASK, model=MODEL_NAME, revision=MODEL_REVISION, **kwargs
+            )
+            _load_seconds = time.time() - start
+            logger.info(
+                "loaded %s@%s in %.1fs (device=%s)",
+                MODEL_NAME, MODEL_REVISION, _load_seconds, _device,
+            )
+        except Exception as exc:  # noqa: BLE001 - surface any load failure via /health
+            _load_error = str(exc)
+            logger.exception("failed to load model")
+
+
+    @app.on_event("startup")
+    def _startup():
+        _load_pipeline()
+        if _pipe is not None and MODEL_TASK == "text-generation":
+            threading.Thread(target=_stream_worker, daemon=True, name="stream-worker").start()
+
+
+    class InferRequest(BaseModel):
+        text: str
+
+
+    @app.get("/health")
+    def health():
+        if _pipe is None:
+            raise HTTPException(status_code=503, detail=_load_error or "model still loading")
+        return {
+            "status": "ok",
+            "model": MODEL_NAME,
+            "revision": MODEL_REVISION,
+            "task": MODEL_TASK,
+            "label": MODEL_LABEL,
+            "device": "cuda" if torch.cuda.is_available() else "cpu",
+            "load_seconds": _load_seconds,
+            "dtype": str(_pipe.model.dtype),
+        }
+
+
+    @app.post("/infer")
+    def infer(req: InferRequest):
+        if _pipe is None:
+            raise HTTPException(status_code=503, detail=_load_error or "model still loading")
+        if MODEL_TASK == "text-generation":
+            out = _pipe(
+                req.text, max_new_tokens=40, do_sample=True,
+                top_p=0.9, temperature=0.8, num_return_sequences=1,
+            )
+            result = out[0]["generated_text"]
+        else:
+            result = _pipe(req.text)
+        return {"model": MODEL_LABEL, "result": result}
+
+
+    # ── RAGL addition (not in the poc): token streaming for phase3-slo.sh (T05) ──────────────
+    # The client needs per-token arrival times to measure TTFT and ITL; /infer returns the whole
+    # completion at once. One worker thread runs generate() for one request at a time, in
+    # arrival order (batch policy "none-fifo" in workloads/*.yaml), so queueing under load is
+    # explicit and measurable. /infer and /health are unchanged (they set w_i in T03/T04).
+    # Wire format: NDJSON, one {"token": id} line per generated token, then
+    # {"done": true, "prompt_tokens", "new_tokens", "queue_ms"} or {"error": msg}.
+
+    class GenerateRequest(BaseModel):
+        text: str
+        max_new_tokens: int = 64
+        min_new_tokens: int = 0
+
+
+    class _Job:
+        def __init__(self, req, emit):
+            self.req, self.emit = req, emit
+            self.enqueued_ns = time.time_ns()
+            self.cancelled = False
+
+
+    _jobs = queue.Queue()
+
+
+    class _TokenStreamer(BaseStreamer):
+        """Emits each new token as generate() produces it. First put() is the prompt: skip."""
+
+        def __init__(self, emit):
+            self.emit, self.seen_prompt, self.n = emit, False, 0
+
+        def put(self, value):
+            if not self.seen_prompt:
+                self.seen_prompt = True
+                return
+            for tok in value.reshape(-1).tolist():
+                self.n += 1
+                self.emit({"token": tok})
+
+        def end(self):
+            pass
+
+
+    class _Cancelled(StoppingCriteria):
+        """Stop generating once the client has gone (timed out), so it doesn't hold the GPU."""
+
+        def __init__(self, job):
+            self.job = job
+
+        def __call__(self, input_ids, scores, **kwargs):
+            return torch.full((input_ids.shape[0],), self.job.cancelled,
+                              dtype=torch.bool, device=input_ids.device)
+
+
+    def _stream_worker():
+        model, tok = _pipe.model, _pipe.tokenizer
+        while True:
+            job = _jobs.get()
+            if job.cancelled:
+                continue
+            queue_ms = (time.time_ns() - job.enqueued_ns) / 1e6
+            try:
+                enc = tok(job.req.text, return_tensors="pt").to(model.device)
+                streamer = _TokenStreamer(job.emit)
+                with torch.inference_mode():
+                    model.generate(
+                        **enc, max_new_tokens=job.req.max_new_tokens,
+                        min_new_tokens=job.req.min_new_tokens, do_sample=False,
+                        pad_token_id=tok.eos_token_id, streamer=streamer,
+                        stopping_criteria=StoppingCriteriaList([_Cancelled(job)]),
+                    )
+                job.emit({"done": True, "prompt_tokens": int(enc["input_ids"].shape[1]),
+                          "new_tokens": streamer.n, "queue_ms": round(queue_ms, 2)})
+            except Exception as exc:  # noqa: BLE001 - report to this client, keep serving others
+                logger.exception("generate_stream failed")
+                job.emit({"error": str(exc)})
+
+
+    @app.post("/generate_stream")
+    async def generate_stream(req: GenerateRequest):
+        if _pipe is None:
+            raise HTTPException(status_code=503, detail=_load_error or "model still loading")
+        if MODEL_TASK != "text-generation":
+            raise HTTPException(status_code=400, detail="streaming needs a text-generation model")
+        loop = asyncio.get_running_loop()
+        out = asyncio.Queue()
+        job = _Job(req, lambda item: loop.call_soon_threadsafe(out.put_nowait, item))
+        _jobs.put(job)
+
+        async def body():
+            try:
+                while True:
+                    item = await out.get()
+                    yield json.dumps(item) + "\n"
+                    if "done" in item or "error" in item:
+                        return
+            finally:
+                job.cancelled = True   # normal end or client disconnect: either way, stop
+
+        return StreamingResponse(body(), media_type="application/x-ndjson")

@@ -1,0 +1,60 @@
+{
+  "plan_id": "p06-hm055-ragl-blind",
+  "policy": "ragl-blind",
+  "setup": {
+    "model": "qwen25-3b",
+    "precision": "fp16",
+    "runtime": "vllm",
+    "train_batch": 32,
+    "workload_id": "w2"
+  },
+  "t0_wall_epoch_ns": 1796379551452517632,
+  "deadline_s": 400.0,
+  "horizon_s": 600.0,
+  "target_capacity_rps": 32.5,
+  "capacity_at_deadline_rps": 59.0,
+  "predicted_capacity_at_deadline_rps": 59.0,
+  "recall_set": [
+    "serving-worker-gpu-1",
+    "serving-worker-gpu-3"
+  ],
+  "staging_order": [
+    "serving-worker-gpu-1",
+    "serving-worker-gpu-3"
+  ],
+  "staging": "serial, enforced by the executor's staging lock (P0.2 disclosure)",
+  "non_recalled_candidates": [],
+  "all_ready": true,
+  "nodes": {
+    "serving-worker-gpu-1": {
+      "op_id": "p06-hm055-ragl-blind-20261204T101839Z__gpu-1",
+      "recalled": true,
+      "stop_time_s": 157.303,
+      "measured_stop_s": 158.468,
+      "predicted_ready_s": 357.404,
+      "measured_ready_s": 356.406,
+      "lock_wait_s": null,
+      "measured_p_s": 15.989,
+      "measured_b_s": 52.896,
+      "measured_w_s": 126.459,
+      "deadline_met": true,
+      "error": null
+    },
+    "serving-worker-gpu-3": {
+      "op_id": "p06-hm055-ragl-blind-20261204T101839Z__gpu-3",
+      "recalled": true,
+      "stop_time_s": 215.949,
+      "measured_stop_s": 218.312,
+      "predicted_ready_s": 383.951,
+      "measured_ready_s": 381.968,
+      "lock_wait_s": 0.0,
+      "measured_p_s": 17.838,
+      "measured_b_s": 55.826,
+      "measured_w_s": 88.493,
+      "deadline_met": true,
+      "error": null
+    }
+  },
+  "errors": {},
+  "run_id": "20261204T101839Z"
+}

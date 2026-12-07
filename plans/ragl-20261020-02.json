@@ -1,0 +1,139 @@
+{
+  "plan_id": "ragl-20261020-02",
+  "policy": "ragl",
+  "inputs": {
+    "profiles": [
+      "profiles/H",
+      "profiles/M"
+    ],
+    "inventory": "gpu-inventory.yaml",
+    "model": "qwen25-3b",
+    "precision": "fp16",
+    "runtime": "vllm",
+    "train_batch": 32,
+    "workload_id": "w2",
+    "deadline_s": 400.0,
+    "horizon_s": 800.0,
+    "target_capacity_rps": 50.0,
+    "stat": "median",
+    "cache_state": "warm",
+    "time_factor": 1.0,
+    "b_scale": 1.0,
+    "protect": {},
+    "expiry": {},
+    "beam_width": 32,
+    "loader": {
+      "excluded": {},
+      "fallbacks": {
+        "serving-worker-gpu-2": [
+          "mu: no rows for node, used class H median"
+        ]
+      },
+      "sources": {
+        "serving-worker-gpu-1": {
+          "readiness_rows": 10,
+          "capacity_rows": 3
+        },
+        "serving-worker-gpu-2": {
+          "readiness_rows": 10,
+          "capacity_rows": 3
+        },
+        "serving-worker-gpu-3": {
+          "readiness_rows": 10,
+          "capacity_rows": 3
+        }
+      }
+    }
+  },
+  "feasible": true,
+  "fallback": null,
+  "recall_set": [
+    "serving-worker-gpu-2",
+    "serving-worker-gpu-3"
+  ],
+  "stop_times_s": {
+    "serving-worker-gpu-2": 189.645,
+    "serving-worker-gpu-3": 235.509
+  },
+  "staging_order": [
+    "serving-worker-gpu-2",
+    "serving-worker-gpu-3"
+  ],
+  "model_per_node": {
+    "serving-worker-gpu-2": "qwen25-3b",
+    "serving-worker-gpu-3": "qwen25-3b"
+  },
+  "candidates": [
+    {
+      "node": "serving-worker-gpu-1",
+      "gpu_class": "H",
+      "mu": 38.0,
+      "v": 430.775,
+      "p": 18.1,
+      "b": 46.392,
+      "w": 127.446,
+      "s_lo": 0.0,
+      "s_hi": null,
+      "cache_state": "warm"
+    },
+    {
+      "node": "serving-worker-gpu-2",
+      "gpu_class": "H",
+      "mu": 38.0,
+      "v": 430.775,
+      "p": 17.556,
+      "b": 45.808,
+      "w": 125.08,
+      "s_lo": 0.0,
+      "s_hi": null,
+      "cache_state": "warm"
+    },
+    {
+      "node": "serving-worker-gpu-3",
+      "gpu_class": "M",
+      "mu": 21.0,
+      "v": 271.025,
+      "p": 17.5,
+      "b": 55.798,
+      "w": 91.193,
+      "s_lo": 0.0,
+      "s_hi": null,
+      "cache_state": "warm"
+    }
+  ],
+  "predicted": {
+    "staging_model": "serial",
+    "ready_s": {
+      "serving-worker-gpu-2": 378.089,
+      "serving-worker-gpu-3": 400.0
+    },
+    "stage_start_s": {
+      "serving-worker-gpu-2": 207.201,
+      "serving-worker-gpu-3": 253.009
+    },
+    "capacity_at_deadline_rps": 59.0,
+    "capacity_hit": true,
+    "capacity_deficit_area": 0.0,
+    "retained_work_pct": 54.0961,
+    "opportunity_cost": 415916.8939
+  },
+  "predicted_parallel_staging": {
+    "staging_model": "parallel",
+    "ready_s": {
+      "serving-worker-gpu-2": 378.089,
+      "serving-worker-gpu-3": 400.0
+    },
+    "stage_start_s": {
+      "serving-worker-gpu-2": 207.201,
+      "serving-worker-gpu-3": 253.009
+    },
+    "capacity_at_deadline_rps": 59.0,
+    "capacity_hit": true,
+    "capacity_deficit_area": 0.0,
+    "retained_work_pct": 54.0961,
+    "opportunity_cost": 415916.8939
+  },
+  "notes": {
+    "beam_width": 32
+  }
+}

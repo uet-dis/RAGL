@@ -1,0 +1,90 @@
+{
+ "run_id": "20261204T182217Z",
+ "cell": "hm085",
+ "plan_key": "serverlessllm-q",
+ "policies": [
+  "serverlessllm-q"
+ ],
+ "rep": 2,
+ "plan_path": "runs/p08/plans/p08-hm085-serverlessllm-q.json",
+ "plan_id": "p08-hm085-serverlessllm-q",
+ "lambda_rps": 50.1,
+ "load_node": "serving-worker-gpu-2",
+ "workload": {
+  "workload_id": "w2",
+  "seed": 20261019,
+  "model": "qwen25-3b",
+  "api": "openai-completions",
+  "prompt": {
+   "unit": "words",
+   "mix": [
+    {
+     "words": 32,
+     "weight": 0.5
+    },
+    {
+     "words": 128,
+     "weight": 0.35
+    },
+    {
+     "words": 384,
+     "weight": 0.15
+    }
+   ]
+  },
+  "output": {
+   "max_new_tokens": 64,
+   "min_new_tokens": 64,
+   "decoding": "greedy"
+  },
+  "arrival": {
+   "process": "poisson",
+   "warmup_s": 5,
+   "seed": 1002
+  },
+  "batch_policy": "vllm-continuous",
+  "slo": {
+   "ttft_p95_ms": 500,
+   "itl_p95_ms": 100,
+   "request_timeout_s": 30
+  },
+  "sweep": {
+   "duration_s": 120,
+   "lambda_start_rps": 8.0,
+   "growth": 2.0,
+   "resolution": 0.05,
+   "lambda_min_rps": 0.1,
+   "max_probes": 14
+  }
+ },
+ "deadline_s": 400.0,
+ "horizon_s": 600.0,
+ "valid": true,
+ "replica_added": {
+  "serving-worker-gpu-3": {
+   "isvc": "ragl-qwen25-3b-serverlessllm-q-gpu-3",
+   "url": "http://<cluster-ip>",
+   "warmup_complete_s": 303.049,
+   "added_s": 303.386
+  },
+  "serving-worker-gpu-1": {
+   "isvc": "ragl-qwen25-3b-serverlessllm-q-gpu-1",
+   "url": "http://<cluster-ip>",
+   "warmup_complete_s": 447.669,
+   "added_s": 448.0
+  }
+ },
+ "t0_epoch": 1796408569.948419,
+ "control_rtt_s": 0.0483,
+ "control_rtts_s": [
+  1.6193,
+  0.0502,
+  0.0516,
+  0.0483,
+  0.0492
+ ],
+ "go_sent_s": 399.9759,
+ "loadgen_exit": 0,
+ "executor_exit": 0,
+ "never_ready": []
+}

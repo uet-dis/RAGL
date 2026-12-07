@@ -1,0 +1,98 @@
+{
+ "run_id": "20261204T090219Z",
+ "cell": "hm055",
+ "plan_key": "ragl",
+ "policies": [
+  "ragl",
+  "startup",
+  "capfirst"
+ ],
+ "rep": 2,
+ "valid": true,
+ "n_requests": 6482,
+ "n_success": 6482,
+ "n_slo_ok": 6478,
+ "slo_attainment": 0.9994,
+ "fail_rate": 0.0,
+ "fail_kinds": {},
+ "goodput_rps": 32.39,
+ "per_replica": {
+  "ragl-qwen25-3b-ragl-gpu-1": 6482
+ },
+ "ttft_p50_ms": 80.944596,
+ "ttft_p95_ms": 150.401113,
+ "ttft_p99_ms": 195.85287,
+ "e2e_p50_ms": 1378.354,
+ "e2e_p95_ms": 2127.908,
+ "e2e_p99_ms": 2408.28,
+ "itl_p50_ms": 16.947,
+ "itl_p95_ms": 48.649,
+ "itl_p99_ms": 66.36,
+ "windows": [
+  {
+   "start_s": 0.0,
+   "end_s": 30.0,
+   "n": 961,
+   "ttft_p95_ms": 172.694904,
+   "itl_p95_ms": 46.481,
+   "pass": true
+  },
+  {
+   "start_s": 30.0,
+   "end_s": 60.0,
+   "n": 982,
+   "ttft_p95_ms": 146.435212,
+   "itl_p95_ms": 49.408,
+   "pass": true
+  },
+  {
+   "start_s": 60.0,
+   "end_s": 90.0,
+   "n": 948,
+   "ttft_p95_ms": 131.093929,
+   "itl_p95_ms": 45.92,
+   "pass": true
+  },
+  {
+   "start_s": 90.0,
+   "end_s": 120.0,
+   "n": 1019,
+   "ttft_p95_ms": 167.973072,
+   "itl_p95_ms": 57.306,
+   "pass": true
+  },
+  {
+   "start_s": 120.0,
+   "end_s": 150.0,
+   "n": 985,
+   "ttft_p95_ms": 155.181332,
+   "itl_p95_ms": 48.636,
+   "pass": true
+  },
+  {
+   "start_s": 150.0,
+   "end_s": 180.0,
+   "n": 933,
+   "ttft_p95_ms": 144.78467,
+   "itl_p95_ms": 48.24,
+   "pass": true
+  },
+  {
+   "start_s": 180.0,
+   "end_s": 200.0,
+   "n": 654,
+   "ttft_p95_ms": 133.496129,
+   "itl_p95_ms": 46.602,
+   "pass": true
+  }
+ ],
+ "time_to_slo_s": 0.0,
+ "capacity_at_deadline_rps": 38.0,
+ "capacity_hit": true,
+ "capacity_deficit_area": 0.0,
+ "retained_work_pct": 59.2011,
+ "ready_s": {
+  "serving-worker-gpu-1": 396.37
+ },
+ "deadline_missed_by_s": {}
+}

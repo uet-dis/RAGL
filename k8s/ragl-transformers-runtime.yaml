@@ -1,0 +1,32 @@
+---
+# RAGL serving runtime: poc-transformers-runtime minus the pip install at startup.
+# Image built from serving/Dockerfile and pushed to Docker Hub; pinned by digest so every
+# cold-cache rep pulls exactly the same layers. The poc runtime is left untouched.
+apiVersion: serving.kserve.io/v1alpha1
+kind: ClusterServingRuntime
+metadata:
+  name: ragl-transformers-runtime
+spec:
+  supportedModelFormats:
+    - name: custom-transformers
+      autoSelect: false   # the poc runtime keeps autoSelect; ISVCs pick this one by name
+      priority: 1
+  protocolVersions:
+    - v1
+  containers:
+    - name: kserve-container
+      image: thedblaster/ragl-serving@sha256:c2898cc2b7f6d66d67ddad5f79b53c9c12e97d3874445615f0947d6f8b2a1f0b
+      env:
+        - name: HF_HOME
+          value: /tmp/hf-cache
+      ports:
+        - containerPort: 8000
+          protocol: TCP
+      workingDir: /app
+      volumeMounts:
+        - name: app-code
+          mountPath: /app
+  volumes:
+    - name: app-code
+      configMap:
+        name: model-server-app

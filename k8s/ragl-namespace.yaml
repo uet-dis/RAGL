@@ -1,0 +1,7 @@
+---
+# Namespace for all RAGL experiment resources (ISVCs, secrets, service accounts).
+# Apply once: kubectl --context=serving-cluster apply -f ragl-namespace.yaml
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ragl

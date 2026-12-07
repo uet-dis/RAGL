@@ -1,0 +1,58 @@
+---
+# RAGL InferenceService template, vLLM runtime (phase2-handoff.sh --runtime vllm).
+# Same env vars and placement rules as isvc-ragl-template.yaml; see that file for each one.
+#   envsubst < isvc-ragl-vllm-template.yaml | kubectl --context=serving-cluster apply -f -
+# The served model name is the ISVC name ({{.Name}} in k8s/ragl-vllm-runtime.yaml), so
+# requests go to /v1/completions with "model": "${RAGL_ISVC_NAME}".
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: ${RAGL_ISVC_NAME}
+  namespace: ${RAGL_NAMESPACE}
+  annotations:
+    ragl.experiment/recall-start-ns: "${RAGL_RECALL_START_NS}"
+spec:
+  predictor:
+    serviceAccountName: ${RAGL_SA_NAME}
+    nodeSelector:
+      kubernetes.io/hostname: ${RAGL_NODE}
+    # rev1 (2026-12-04): gpu-1/gpu-3 carry ragl.io/reserved:NoSchedule to keep platform pods off
+    tolerations:
+      - key: ragl.io/reserved
+        operator: Exists
+        effect: NoSchedule
+    runtimeClassName: nvidia
+    model:
+      modelFormat:
+        name: vLLM
+      runtime: ragl-vllm-runtime
+      storageUri: "s3://${RAGL_MINIO_BUCKET}/${RAGL_MODEL_NAME}"
+      resources:
+        requests:
+          cpu: "2"
+          memory: "8Gi"
+          nvidia.com/gpu: "1"
+        limits:
+          cpu: "6"
+          memory: "12Gi"   # gpu-3 has 15.5 GiB RAM in total
+          nvidia.com/gpu: "1"
+          nvidia.com/gpumem-percentage: "100"
+          nvidia.com/gpucores: "100"
+      # 1 s periods (P0.2 decision C): probe jitter in readiness is now 0-1 s, not 0-10 s.
+      startupProbe:
+        httpGet:
+          path: /health
+          port: 8080
+        periodSeconds: 1
+        failureThreshold: 900
+      readinessProbe:
+        httpGet:
+          path: /health
+          port: 8080
+        periodSeconds: 1
+      livenessProbe:
+        httpGet:
+          path: /health
+          port: 8080
+        periodSeconds: 30
+        failureThreshold: 3

@@ -1,0 +1,794 @@
+{
+ "deadline_s": 400,
+ "horizon_s": 600,
+ "reps": 5,
+ "order_seed": 20261020,
+ "entries": [
+  {
+   "cell": "hm030",
+   "plan_key": "ragl",
+   "policies": [
+    "ragl",
+    "serverlessllm"
+   ],
+   "plan": "runs/p06/plans/p06-hm030-ragl.json",
+   "lambda_rps": 17.7,
+   "load_node": "serving-worker-gpu-2",
+   "stat": "p90",
+   "handover_s": 6.74,
+   "recall": [
+    "gpu-3@232"
+   ],
+   "predicted": {
+    "capacity_hit": true,
+    "capacity_deficit_area": 0.0,
+    "retained_work_pct": 76.3138
+   }
+  },
+  {
+   "cell": "hm030",
+   "plan_key": "ragl-blind",
+   "policies": [
+    "ragl-blind"
+   ],
+   "plan": "runs/p06/plans/p06-hm030-ragl-blind.json",
+   "lambda_rps": 17.7,
+   "load_node": "serving-worker-gpu-2",
+   "stat": "p90",
+   "handover_s": 6.74,
+   "recall": [
+    "gpu-1@216"
+   ],
+   "predicted": {
+    "capacity_hit": false,
+    "capacity_deficit_area": 8.0246,
+    "retained_work_pct": 60.7106
+   }
+  },
+  {
+   "cell": "hm030",
+   "plan_key": "startup",
+   "policies": [
+    "startup",
+    "capfirst"
+   ],
+   "plan": "runs/p06/plans/p06-hm030-startup.json",
+   "lambda_rps": 17.7,
+   "load_node": "serving-worker-gpu-2",
+   "stat": "p90",
+   "handover_s": 6.74,
+   "recall": [
+    "gpu-1@200"
+   ],
+   "predicted": {
+    "capacity_hit": true,
+    "capacity_deficit_area": 0.0,
+    "retained_work_pct": 59.0688
+   }
+  },
+  {
+   "cell": "hm055",
+   "plan_key": "ragl",
+   "policies": [
+    "ragl",
+    "startup",
+    "capfirst"
+   ],
+   "plan": "runs/p06/plans/p06-hm055-ragl.json",
+   "lambda_rps": 32.5,
+   "load_node": "serving-worker-gpu-2",
+   "stat": "p90",
+   "handover_s": 6.74,
+   "recall": [
+    "gpu-1@200"
+   ],
+   "predicted": {
+    "capacity_hit": true,
+    "capacity_deficit_area": 0.0,
+    "retained_work_pct": 59.0688
+   }
+  },
+  {
+   "cell": "hm055",
+   "plan_key": "ragl-blind",
+   "policies": [
+    "ragl-blind"
+   ],
+   "plan": "runs/p06/plans/p06-hm055-ragl-blind.json",
+   "lambda_rps": 32.5,
+   "load_node": "serving-worker-gpu-2",
+   "stat": "p90",
+   "handover_s": 6.74,
+   "recall": [
+    "gpu-1@157",
+    "gpu-3@216"
+   ],
+   "predicted": {
+    "capacity_hit": true,
+    "capacity_deficit_area": 0.0,
+    "retained_work_pct": 29.9919
+   }
+  },
+  {
+   "cell": "hm055",
+   "plan_key": "serverlessllm",
+   "policies": [
+    "serverlessllm"
+   ],
+   "plan": "runs/p06/plans/p06-hm055-serverlessllm.json",
+   "lambda_rps": 32.5,
+   "load_node": "serving-worker-gpu-2",
+   "stat": "p90",
+   "handover_s": 6.74,
+   "recall": [
+    "gpu-1@200",
+    "gpu-3@232"
+   ],
+   "predicted": {
+    "capacity_hit": true,
+    "capacity_deficit_area": 0.0,
+    "retained_work_pct": 35.3826
+   }
+  },
+  {
+   "cell": "hm085",
+   "plan_key": "ragl",
+   "policies": [
+    "ragl",
+    "capfirst"
+   ],
+   "plan": "runs/p06/plans/p06-hm085-ragl.json",
+   "lambda_rps": 50.1,
+   "load_node": "serving-worker-gpu-2",
+   "stat": "p90",
+   "handover_s": 6.74,
+   "recall": [
+    "gpu-1@176",
+    "gpu-3@232"
+   ],
+   "predicted": {
+    "capacity_hit": true,
+    "capacity_deficit_area": 0.0,
+    "retained_work_pct": 32.9541
+   }
+  },
+  {
+   "cell": "hm085",
+   "plan_key": "ragl-blind",
+   "policies": [
+    "ragl-blind"
+   ],
+   "plan": "runs/p06/plans/p06-hm085-ragl-blind.json",
+   "lambda_rps": 50.1,
+   "load_node": "serving-worker-gpu-2",
+   "stat": "p90",
+   "handover_s": 6.74,
+   "recall": [
+    "gpu-1@157",
+    "gpu-3@216"
+   ],
+   "predicted": {
+    "capacity_hit": true,
+    "capacity_deficit_area": 0.0,
+    "retained_work_pct": 29.9919
+   }
+  },
+  {
+   "cell": "hm085",
+   "plan_key": "startup",
+   "policies": [
+    "startup",
+    "serverlessllm"
+   ],
+   "plan": "runs/p06/plans/p06-hm085-startup.json",
+   "lambda_rps": 50.1,
+   "load_node": "serving-worker-gpu-2",
+   "stat": "p90",
+   "handover_s": 6.74,
+   "recall": [
+    "gpu-1@200",
+    "gpu-3@232"
+   ],
+   "predicted": {
+    "capacity_hit": false,
+    "capacity_deficit_area": 2.8666,
+    "retained_work_pct": 35.3826
+   }
+  },
+  {
+   "cell": "hh030",
+   "plan_key": "ragl",
+   "policies": [
+    "ragl",
+    "startup",
+    "serverlessllm"
+   ],
+   "plan": "runs/p06/plans/p06-hh030-ragl.json",
+   "lambda_rps": 22.8,
+   "load_node": "serving-worker-gpu-3",
+   "stat": "p90",
+   "handover_s": 6.74,
+   "recall": [
+    "gpu-2@205"
+   ],
+   "predicted": {
+    "capacity_hit": true,
+    "capacity_deficit_area": 0.0,
+    "retained_work_pct": 67.1113
+   }
+  },
+  {
+   "cell": "hh030",
+   "plan_key": "ragl-blind",
+   "policies": [
+    "ragl-blind"
+   ],
+   "plan": "runs/p06/plans/p06-hh030-ragl-blind.json",
+   "lambda_rps": 22.8,
+   "load_node": "serving-worker-gpu-3",
+   "stat": "p90",
+   "handover_s": 6.74,
+   "recall": [
+    "gpu-1@203"
+   ],
+   "predicted": {
+    "capacity_hit": false,
+    "capacity_deficit_area": 1.3589,
+    "retained_work_pct": 66.8848
+   }
+  },
+  {
+   "cell": "hh030",
+   "plan_key": "capfirst",
+   "policies": [
+    "capfirst"
+   ],
+   "plan": "runs/p06/plans/p06-hh030-capfirst.json",
+   "lambda_rps": 22.8,
+   "load_node": "serving-worker-gpu-3",
+   "stat": "p90",
+   "handover_s": 6.74,
+   "recall": [
+    "gpu-1@200"
+   ],
+   "predicted": {
+    "capacity_hit": true,
+    "capacity_deficit_area": 0.0,
+    "retained_work_pct": 66.6583
+   }
+  },
+  {
+   "cell": "hh055",
+   "plan_key": "ragl",
+   "policies": [
+    "ragl",
+    "capfirst"
+   ],
+   "plan": "runs/p06/plans/p06-hh055-ragl.json",
+   "lambda_rps": 41.8,
+   "load_node": "serving-worker-gpu-3",
+   "stat": "p90",
+   "handover_s": 6.74,
+   "recall": [
+    "gpu-1@149",
+    "gpu-2@205"
+   ],
+   "predicted": {
+    "capacity_hit": true,
+    "capacity_deficit_area": 0.0,
+    "retained_work_pct": 29.562
+   }
+  },
+  {
+   "cell": "hh055",
+   "plan_key": "ragl-blind",
+   "policies": [
+    "ragl-blind"
+   ],
+   "plan": "runs/p06/plans/p06-hh055-ragl-blind.json",
+   "lambda_rps": 41.8,
+   "load_node": "serving-worker-gpu-3",
+   "stat": "p90",
+   "handover_s": 6.74,
+   "recall": [
+    "gpu-1@148",
+    "gpu-2@203"
+   ],
+   "predicted": {
+    "capacity_hit": true,
+    "capacity_deficit_area": 0.0,
+    "retained_work_pct": 29.2515
+   }
+  },
+  {
+   "cell": "hh055",
+   "plan_key": "startup",
+   "policies": [
+    "startup",
+    "serverlessllm"
+   ],
+   "plan": "runs/p06/plans/p06-hh055-startup.json",
+   "lambda_rps": 41.8,
+   "load_node": "serving-worker-gpu-3",
+   "stat": "p90",
+   "handover_s": 6.74,
+   "recall": [
+    "gpu-1@200",
+    "gpu-2@205"
+   ],
+   "predicted": {
+    "capacity_hit": false,
+    "capacity_deficit_area": 2.295,
+    "retained_work_pct": 33.7696
+   }
+  },
+  {
+   "cell": "hh085",
+   "plan_key": "ragl",
+   "policies": [
+    "ragl",
+    "capfirst"
+   ],
+   "plan": "runs/p06/plans/p06-hh085-ragl.json",
+   "lambda_rps": 64.6,
+   "load_node": "serving-worker-gpu-3",
+   "stat": "p90",
+   "handover_s": 6.74,
+   "recall": [
+    "gpu-1@149",
+    "gpu-2@205"
+   ],
+   "predicted": {
+    "capacity_hit": true,
+    "capacity_deficit_area": 0.0,
+    "retained_work_pct": 29.562
+   }
+  },
+  {
+   "cell": "hh085",
+   "plan_key": "ragl-blind",
+   "policies": [
+    "ragl-blind"
+   ],
+   "plan": "runs/p06/plans/p06-hh085-ragl-blind.json",
+   "lambda_rps": 64.6,
+   "load_node": "serving-worker-gpu-3",
+   "stat": "p90",
+   "handover_s": 6.74,
+   "recall": [
+    "gpu-1@148",
+    "gpu-2@203"
+   ],
+   "predicted": {
+    "capacity_hit": true,
+    "capacity_deficit_area": 0.0,
+    "retained_work_pct": 29.2515
+   }
+  },
+  {
+   "cell": "hh085",
+   "plan_key": "startup",
+   "policies": [
+    "startup",
+    "serverlessllm"
+   ],
+   "plan": "runs/p06/plans/p06-hh085-startup.json",
+   "lambda_rps": 64.6,
+   "load_node": "serving-worker-gpu-3",
+   "stat": "p90",
+   "handover_s": 6.74,
+   "recall": [
+    "gpu-1@200",
+    "gpu-2@205"
+   ],
+   "predicted": {
+    "capacity_hit": false,
+    "capacity_deficit_area": 10.3951,
+    "retained_work_pct": 33.7696
+   }
+  },
+  {
+   "cell": "hm085-median",
+   "plan_key": "ragl",
+   "policies": [
+    "ragl"
+   ],
+   "plan": "runs/p06/plans/p06-hm085-median-ragl.json",
+   "lambda_rps": 50.1,
+   "load_node": "serving-worker-gpu-2",
+   "stat": "median",
+   "handover_s": 0.0,
+   "recall": [
+    "gpu-1@189",
+    "gpu-3@236"
+   ],
+   "predicted": {
+    "capacity_hit": true,
+    "capacity_deficit_area": 0.0,
+    "retained_work_pct": 34.4441
+   }
+  }
+ ],
+ "order": [
+  {
+   "entry": 3,
+   "rep": 1
+  },
+  {
+   "entry": 18,
+   "rep": 1
+  },
+  {
+   "entry": 17,
+   "rep": 3
+  },
+  {
+   "entry": 0,
+   "rep": 2
+  },
+  {
+   "entry": 9,
+   "rep": 4
+  },
+  {
+   "entry": 12,
+   "rep": 1
+  },
+  {
+   "entry": 13,
+   "rep": 4
+  },
+  {
+   "entry": 1,
+   "rep": 5
+  },
+  {
+   "entry": 8,
+   "rep": 3
+  },
+  {
+   "entry": 17,
+   "rep": 5
+  },
+  {
+   "entry": 17,
+   "rep": 1
+  },
+  {
+   "entry": 12,
+   "rep": 5
+  },
+  {
+   "entry": 18,
+   "rep": 3
+  },
+  {
+   "entry": 15,
+   "rep": 3
+  },
+  {
+   "entry": 9,
+   "rep": 3
+  },
+  {
+   "entry": 4,
+   "rep": 2
+  },
+  {
+   "entry": 7,
+   "rep": 5
+  },
+  {
+   "entry": 15,
+   "rep": 5
+  },
+  {
+   "entry": 14,
+   "rep": 1
+  },
+  {
+   "entry": 4,
+   "rep": 5
+  },
+  {
+   "entry": 3,
+   "rep": 2
+  },
+  {
+   "entry": 17,
+   "rep": 4
+  },
+  {
+   "entry": 5,
+   "rep": 1
+  },
+  {
+   "entry": 6,
+   "rep": 1
+  },
+  {
+   "entry": 14,
+   "rep": 5
+  },
+  {
+   "entry": 3,
+   "rep": 3
+  },
+  {
+   "entry": 0,
+   "rep": 1
+  },
+  {
+   "entry": 6,
+   "rep": 4
+  },
+  {
+   "entry": 14,
+   "rep": 4
+  },
+  {
+   "entry": 4,
+   "rep": 3
+  },
+  {
+   "entry": 11,
+   "rep": 3
+  },
+  {
+   "entry": 7,
+   "rep": 4
+  },
+  {
+   "entry": 2,
+   "rep": 3
+  },
+  {
+   "entry": 15,
+   "rep": 2
+  },
+  {
+   "entry": 4,
+   "rep": 4
+  },
+  {
+   "entry": 0,
+   "rep": 3
+  },
+  {
+   "entry": 15,
+   "rep": 4
+  },
+  {
+   "entry": 16,
+   "rep": 1
+  },
+  {
+   "entry": 7,
+   "rep": 2
+  },
+  {
+   "entry": 14,
+   "rep": 3
+  },
+  {
+   "entry": 17,
+   "rep": 2
+  },
+  {
+   "entry": 11,
+   "rep": 1
+  },
+  {
+   "entry": 8,
+   "rep": 5
+  },
+  {
+   "entry": 10,
+   "rep": 4
+  },
+  {
+   "entry": 5,
+   "rep": 5
+  },
+  {
+   "entry": 16,
+   "rep": 3
+  },
+  {
+   "entry": 6,
+   "rep": 3
+  },
+  {
+   "entry": 0,
+   "rep": 4
+  },
+  {
+   "entry": 12,
+   "rep": 3
+  },
+  {
+   "entry": 7,
+   "rep": 3
+  },
+  {
+   "entry": 13,
+   "rep": 2
+  },
+  {
+   "entry": 11,
+   "rep": 2
+  },
+  {
+   "entry": 2,
+   "rep": 4
+  },
+  {
+   "entry": 10,
+   "rep": 1
+  },
+  {
+   "entry": 10,
+   "rep": 2
+  },
+  {
+   "entry": 13,
+   "rep": 5
+  },
+  {
+   "entry": 1,
+   "rep": 1
+  },
+  {
+   "entry": 9,
+   "rep": 2
+  },
+  {
+   "entry": 9,
+   "rep": 1
+  },
+  {
+   "entry": 18,
+   "rep": 5
+  },
+  {
+   "entry": 15,
+   "rep": 1
+  },
+  {
+   "entry": 8,
+   "rep": 4
+  },
+  {
+   "entry": 9,
+   "rep": 5
+  },
+  {
+   "entry": 16,
+   "rep": 2
+  },
+  {
+   "entry": 7,
+   "rep": 1
+  },
+  {
+   "entry": 10,
+   "rep": 3
+  },
+  {
+   "entry": 11,
+   "rep": 5
+  },
+  {
+   "entry": 6,
+   "rep": 5
+  },
+  {
+   "entry": 2,
+   "rep": 5
+  },
+  {
+   "entry": 4,
+   "rep": 1
+  },
+  {
+   "entry": 16,
+   "rep": 5
+  },
+  {
+   "entry": 1,
+   "rep": 2
+  },
+  {
+   "entry": 3,
+   "rep": 5
+  },
+  {
+   "entry": 18,
+   "rep": 2
+  },
+  {
+   "entry": 13,
+   "rep": 3
+  },
+  {
+   "entry": 5,
+   "rep": 4
+  },
+  {
+   "entry": 14,
+   "rep": 2
+  },
+  {
+   "entry": 2,
+   "rep": 2
+  },
+  {
+   "entry": 10,
+   "rep": 5
+  },
+  {
+   "entry": 6,
+   "rep": 2
+  },
+  {
+   "entry": 1,
+   "rep": 4
+  },
+  {
+   "entry": 5,
+   "rep": 2
+  },
+  {
+   "entry": 13,
+   "rep": 1
+  },
+  {
+   "entry": 8,
+   "rep": 2
+  },
+  {
+   "entry": 0,
+   "rep": 5
+  },
+  {
+   "entry": 3,
+   "rep": 4
+  },
+  {
+   "entry": 2,
+   "rep": 1
+  },
+  {
+   "entry": 12,
+   "rep": 4
+  },
+  {
+   "entry": 18,
+   "rep": 4
+  },
+  {
+   "entry": 1,
+   "rep": 3
+  },
+  {
+   "entry": 12,
+   "rep": 2
+  },
+  {
+   "entry": 5,
+   "rep": 3
+  },
+  {
+   "entry": 8,
+   "rep": 1
+  },
+  {
+   "entry": 16,
+   "rep": 4
+  },
+  {
+   "entry": 11,
+   "rep": 4
+  }
+ ]
+}

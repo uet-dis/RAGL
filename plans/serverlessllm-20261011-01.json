@@ -1,0 +1,135 @@
+{
+  "plan_id": "serverlessllm-20261011-01",
+  "policy": "serverlessllm",
+  "inputs": {
+    "profiles": [
+      "profiles/H",
+      "profiles/M"
+    ],
+    "inventory": "gpu-inventory.yaml",
+    "model": "distilgpt2",
+    "precision": "fp32",
+    "workload_id": "w1",
+    "deadline_s": 120.0,
+    "horizon_s": 240.0,
+    "target_capacity_rps": 2.3,
+    "stat": "median",
+    "cache_state": "warm",
+    "time_factor": 1.0,
+    "b_scale": 1.0,
+    "protect": {},
+    "expiry": {},
+    "beam_width": 32,
+    "loader": {
+      "excluded": {},
+      "fallbacks": {
+        "serving-worker-gpu-1": [
+          "mu: no rows for node, used class H median"
+        ]
+      },
+      "sources": {
+        "serving-worker-gpu-1": {
+          "readiness_rows": 10,
+          "capacity_rows": 2
+        },
+        "serving-worker-gpu-2": {
+          "readiness_rows": 10,
+          "capacity_rows": 2
+        },
+        "serving-worker-gpu-3": {
+          "readiness_rows": 10,
+          "capacity_rows": 2
+        }
+      }
+    }
+  },
+  "feasible": true,
+  "fallback": null,
+  "recall_set": [
+    "serving-worker-gpu-1",
+    "serving-worker-gpu-3"
+  ],
+  "stop_times_s": {
+    "serving-worker-gpu-1": 82.465,
+    "serving-worker-gpu-3": 79.585
+  },
+  "staging_order": [
+    "serving-worker-gpu-1",
+    "serving-worker-gpu-3"
+  ],
+  "model_per_node": {
+    "serving-worker-gpu-1": "distilgpt2",
+    "serving-worker-gpu-3": "distilgpt2"
+  },
+  "candidates": [
+    {
+      "node": "serving-worker-gpu-1",
+      "gpu_class": "H",
+      "mu": 0.75,
+      "v": 200.83,
+      "p": 18.451,
+      "b": 4.337,
+      "w": 14.748,
+      "s_lo": 0.0,
+      "s_hi": null,
+      "cache_state": "warm"
+    },
+    {
+      "node": "serving-worker-gpu-2",
+      "gpu_class": "H",
+      "mu": 0.75,
+      "v": 200.83,
+      "p": 23.462,
+      "b": 4.361,
+      "w": 16.002,
+      "s_lo": 0.0,
+      "s_hi": null,
+      "cache_state": "warm"
+    },
+    {
+      "node": "serving-worker-gpu-3",
+      "gpu_class": "M",
+      "mu": 1.562,
+      "v": 172.68,
+      "p": 22.336,
+      "b": 4.331,
+      "w": 13.748,
+      "s_lo": 0.0,
+      "s_hi": null,
+      "cache_state": "warm"
+    }
+  ],
+  "predicted": {
+    "staging_model": "serial",
+    "ready_s": {
+      "serving-worker-gpu-1": 120.0,
+      "serving-worker-gpu-3": 123.332
+    },
+    "stage_start_s": {
+      "serving-worker-gpu-1": 100.915,
+      "serving-worker-gpu-3": 105.252
+    },
+    "capacity_at_deadline_rps": 0.75,
+    "capacity_hit": false,
+    "capacity_deficit_area": 1.8712,
+    "retained_work_pct": 56.9518,
+    "opportunity_cost": 59338.3068
+  },
+  "predicted_parallel_staging": {
+    "staging_model": "parallel",
+    "ready_s": {
+      "serving-worker-gpu-1": 120.0,
+      "serving-worker-gpu-3": 120.0
+    },
+    "stage_start_s": {
+      "serving-worker-gpu-1": 100.915,
+      "serving-worker-gpu-3": 101.92
+    },
+    "capacity_at_deadline_rps": 2.312,
+    "capacity_hit": true,
+    "capacity_deficit_area": 0.0,
+    "retained_work_pct": 56.9518,
+    "opportunity_cost": 59338.3068
+  },
+  "notes": {}
+}

@@ -1,0 +1,17 @@
+# ragl-serving-accel — ragl-serving plus accelerate, for the T07 compatibility matrix only.
+#
+# Without accelerate, transformers builds the whole model in host RAM before copying it to the
+# GPU, so a 3B fp32 model (~12.4 GB) is OOMKilled by the pod's 8 Gi limit on every class and
+# never reaches the GPU. With accelerate, app.py loads with device_map (MODEL_DEVICE_MAP, set
+# only by ragl-transformers-runtime-accel), so weights stream to the GPU and a real VRAM
+# shortfall shows up as a CUDA OOM.
+#
+# Built FROM the exact ragl-serving digest the main runtime uses, so every other layer is
+# shared and the main runtime (k8s/ragl-transformers-runtime.yaml) is left untouched: T03–T06
+# numbers stay on the original image. Same accelerate pin as training/Dockerfile.
+#
+# Build on gpu-2 (has the base layers and the Docker Hub login):
+#   docker build -f Dockerfile.accel -t thedblaster/ragl-serving:0.1-accel . && docker push ...
+FROM thedblaster/ragl-serving@sha256:c2898cc2b7f6d66d67ddad5f79b53c9c12e97d3874445615f0947d6f8b2a1f0b
+
+RUN pip install --no-cache-dir --break-system-packages accelerate==1.8.0

@@ -1,0 +1,38 @@
+---
+# RAGL serving runtime for the T07 compatibility matrix (phase1-profile.sh pass 3) only.
+# Same as ragl-transformers-runtime, except:
+#   - image = ragl-serving + accelerate (serving/Dockerfile.accel, FROM the main digest)
+#   - MODEL_DEVICE_MAP makes app.py load weights straight onto the GPU (device_map), so a model
+#     bigger than the pod's host-RAM limit is judged on VRAM fit, not killed on host RAM.
+# The runtime digest is part of a configuration c (main.tex:285), so the matrix records it.
+# Main runs (T03–T06, T09/T10) keep using ragl-transformers-runtime.
+apiVersion: serving.kserve.io/v1alpha1
+kind: ClusterServingRuntime
+metadata:
+  name: ragl-transformers-runtime-accel
+spec:
+  supportedModelFormats:
+    - name: custom-transformers
+      autoSelect: false
+      priority: 1
+  protocolVersions:
+    - v1
+  containers:
+    - name: kserve-container
+      image: thedblaster/ragl-serving@sha256:daac2927b6b43cfe49075cabb092042461cf28ca4100aabad5467e2c772e813c   # 0.1-accel, pushed 2026-10-11
+      env:
+        - name: HF_HOME
+          value: /tmp/hf-cache
+        - name: MODEL_DEVICE_MAP
+          value: "cuda:0"
+      ports:
+        - containerPort: 8000
+          protocol: TCP
+      workingDir: /app
+      volumeMounts:
+        - name: app-code
+          mountPath: /app
+  volumes:
+    - name: app-code
+      configMap:
+        name: model-server-app

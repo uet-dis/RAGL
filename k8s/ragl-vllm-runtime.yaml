@@ -1,0 +1,60 @@
+---
+# RAGL vLLM serving runtime (P0.1 revision 2026-10-19: serving = vLLM + qwen25-3b fp16).
+# A copy of KServe's kserve-vllmserver with two changes that matter for timing:
+#   - image pinned by digest (kserve-vllmserver uses vllm/vllm-openai:latest), the same image
+#     the P0.1 pilot measured: vLLM 0.32.0, torch 2.13.0+cu130. Pre-cached in RKE2 containerd
+#     on every node (P0.2 decision B), so main runs are warm.
+#   - probes live in the ISVC template (1 s period, P0.2 decision C), not here: the stock
+#     runtime's 30 s startupProbe with a 30 s initial delay would dominate w_i.
+# --dtype half on both classes: Qwen ships bf16 weights and Turing (gpu-3) has no bf16.
+# --max-model-len 4096: KV for one 4096-token sequence is ~150 MB, so it fits next to the
+# 6.2 GB weights on the 11 GB 2080 Ti at 0.85 utilization.
+apiVersion: serving.kserve.io/v1alpha1
+kind: ClusterServingRuntime
+metadata:
+  name: ragl-vllm-runtime
+spec:
+  supportedModelFormats:
+    - name: vLLM
+      autoSelect: false   # kserve-vllmserver keeps autoSelect; RAGL ISVCs pick this one by name
+      priority: 1
+      version: "1"
+  # No protocolVersions, like kserve-vllmserver: listing v1 makes KServe 0.20 reject vLLM-format
+  # ISVCs ("runtime does not support specified protocol version").
+  annotations:
+    prometheus.kserve.io/path: /metrics
+    prometheus.kserve.io/port: "8080"
+  containers:
+    - name: kserve-container
+      image: docker.io/vllm/vllm-openai@sha256:befccf0e7e4089aa23926bb6f887a85c0d46c2a99e6de5c5ffdf5cb7957c5b34
+      imagePullPolicy: IfNotPresent
+      command: ["python3", "-m", "vllm.entrypoints.openai.api_server"]
+      args:
+        - --port=8080
+        - --model=/mnt/models
+        - --served-model-name={{.Name}}
+        - --dtype=half
+        - --max-model-len=4096
+        - --gpu-memory-utilization=0.85
+      env:
+        - name: HF_HOME
+          value: /tmp
+        - name: HF_HUB_OFFLINE
+          value: "1"
+        - name: VLLM_CONFIG_ROOT
+          value: /tmp
+        - name: VLLM_WORKER_MULTIPROC_METHOD
+          value: spawn
+        - name: VLLM_NO_USAGE_STATS
+          value: "1"
+      ports:
+        - containerPort: 8080
+          protocol: TCP
+      volumeMounts:
+        - name: devshm
+          mountPath: /dev/shm
+  volumes:
+    - name: devshm
+      emptyDir:
+        medium: Memory
+        sizeLimit: 2Gi

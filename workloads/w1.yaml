@@ -1,0 +1,42 @@
+# Workload descriptor w1 — the ξ in μ_mc(ξ) (main.tex:287, CONTRACTS.md C5).
+# phase3-slo.sh measures μ = the highest Poisson arrival rate λ at which this workload still
+# meets the SLO below. T09/T10 replay the same id, so never edit a descriptor in place once
+# it has results: copy it to a new id instead.
+workload_id: w1
+seed: 20261010              # fixes the prompt sequence and, with λ, the arrival times
+
+prompt:
+  # Prompts are words drawn from a fixed vocabulary (lib/slo_loadgen.py), so the load
+  # generator needs no tokenizer on the GPU host. The server reports the real token count
+  # per request (distilgpt2: ~1.3 tokens per word).
+  unit: words
+  mix:
+    - {words: 32,  weight: 0.50}
+    - {words: 128, weight: 0.35}
+    - {words: 384, weight: 0.15}
+
+output:
+  max_new_tokens: 64
+  min_new_tokens: 64        # fixed output length: no early EOS, so runs are comparable
+  decoding: greedy
+
+arrival:
+  process: poisson          # open loop: send times don't depend on server responses
+  warmup_s: 5               # arrivals in the first 5 s are sent but left out of the stats
+
+batch_policy: none-fifo     # app.py /generate_stream: one generate at a time, arrival order
+
+slo:
+  ttft_p95_ms: 500          # time to first token, measured from the scheduled arrival
+  itl_p95_ms: 100           # gap between consecutive tokens, pooled over successful requests
+  request_timeout_s: 30
+  # Timeouts, connection errors and non-200 responses count as SLO misses: they enter the
+  # TTFT distribution as +inf (main.tex:352, todo.md #4 l.48).
+
+sweep:
+  duration_s: 60            # arrival window per λ probe
+  lambda_start_rps: 1.0
+  growth: 2.0               # multiply λ until the first miss, then bisect
+  resolution: 0.05          # stop when (fail λ − pass λ) / pass λ <= 5 %
+  lambda_min_rps: 0.1
+  max_probes: 14

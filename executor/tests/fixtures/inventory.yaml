@@ -1,0 +1,15 @@
+nodes:
+  - hostname: serving-worker-gpu-1
+    gpu_class: H
+    gpu_id: "0"
+  - hostname: serving-worker-gpu-2
+    gpu_class: H
+    gpu_id: "0"
+  - hostname: serving-worker-gpu-3
+    gpu_class: M
+    gpu_id: "0"
+
+models:
+  serving:
+    - name: distilgpt2
+      precision: fp32

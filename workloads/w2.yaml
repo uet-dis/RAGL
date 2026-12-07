@@ -1,0 +1,51 @@
+# Workload descriptor w2 — the ξ in μ_mc(ξ) (main.tex:287, CONTRACTS.md C5) for the P0.4
+# revision stack: vLLM (k8s/ragl-vllm-runtime.yaml) + qwen25-3b fp16. Same prompt mix and
+# output length as w1, so the two differ in the serving stack, not in the requests.
+# Never edit a descriptor in place once it has results: copy it to a new id instead.
+workload_id: w2
+seed: 20261019              # fixes the prompt sequence (and the default arrival seed)
+
+model: qwen25-3b
+api: openai-completions     # lib/slo_loadgen.py: POST /v1/completions, stream=true (SSE)
+
+prompt:
+  # Words from the fixed vocabulary in lib/slo_loadgen.py; the server reports the real
+  # token count (usage.prompt_tokens) per request.
+  unit: words
+  mix:
+    - {words: 32,  weight: 0.50}
+    - {words: 128, weight: 0.35}
+    - {words: 384, weight: 0.15}
+
+output:
+  max_new_tokens: 64
+  min_new_tokens: 64        # sent as ignore_eos=true: exactly 64 tokens, runs are comparable
+  decoding: greedy          # temperature 0
+
+arrival:
+  process: poisson          # open loop: send times don't depend on server responses
+  warmup_s: 5               # arrivals in the first 5 s are sent but left out of the stats
+  # arrival seed = `seed` unless phase3-slo.sh --arrival-seed N overrides it (P0.4 option 4:
+  # three full sweeps with different arrival sequences, same prompts).
+
+# vLLM continuous batching, settings as in k8s/ragl-vllm-runtime.yaml (vLLM 0.32.0 defaults
+# for scheduling: max_num_seqs, chunked prefill). Requests are never rejected by the server;
+# overload shows up as queueing (TTFT) and as slower decode steps in bigger batches (ITL).
+batch_policy: vllm-continuous
+
+slo:
+  # = w1, kept after the λ landscape pilot (user, 2026-10-19, results/P0.4-revision/README.md):
+  # ITL binds first on M, both bind together on H.
+  ttft_p95_ms: 500
+  itl_p95_ms: 100
+  request_timeout_s: 30
+  # Timeouts, connection errors and non-200 responses count as SLO misses: they enter the
+  # TTFT and end-to-end distributions as +inf (main.tex:352, todo.md #4 l.48).
+
+sweep:
+  duration_s: 120           # arrival window per λ probe (w1: 60 s; P0.4 option 4)
+  lambda_start_rps: 8.0     # every λ ≤ 16 passed on both classes in the landscape pilot
+  growth: 2.0               # multiply λ until the first miss, then bisect
+  resolution: 0.05          # stop when (fail λ − pass λ) / pass λ <= 5 %
+  lambda_min_rps: 0.1
+  max_probes: 14

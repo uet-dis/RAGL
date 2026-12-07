@@ -1,0 +1,13 @@
+nodes:
+  - hostname: node-b
+    gpu_class: H
+    roles: [training, serving]
+  - hostname: node-a
+    gpu_class: H
+    roles: [serving, training]
+  - hostname: node-c
+    gpu_class: M
+    roles: [training, serving]
+  - hostname: node-serve-only
+    gpu_class: H
+    roles: [serving]

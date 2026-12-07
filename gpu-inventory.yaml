@@ -1,0 +1,120 @@
+# RAGL/experiment/gpu-inventory.yaml
+# Edit this file before running any phase. Re-run phases 1-5 when it changes.
+
+cluster:
+  k8s_distribution: rke2
+  k8s_version: "1.36.4"
+  kserve_version: "0.20.0"
+  kserve_mode: RawDeployment
+  container_runtime: containerd
+  gpu_plugin: hami            # HAMi device plugin (hami-core, 10-way split); ISVCs request a whole GPU
+  experiment_namespace: ragl
+
+software_stack:
+  nvidia_driver: "595.99.02"   # all 3 nodes since 2026-10-10 (bug #28); apt-held
+  cuda: "13.2"
+  nvidia_container_toolkit: "1.20.0"
+  docker_version: "29.8.0"    # all 3 GPU hosts (testbed-spec 2026-10-18)
+  rke2_version: "1.36.4+rke2r1"
+  device_plugin_version: "hami v2.10.0"
+  yq_version: "not used"      # scripts read this file with python3 + pyyaml (shell.nix)
+  serving_runtime_image: "thedblaster/ragl-serving@sha256:c2898cc2b7f6d66d67ddad5f79b53c9c12e97d3874445615f0947d6f8b2a1f0b"  # ragl-transformers-runtime
+  serving_runtime_image_vllm: "docker.io/vllm/vllm-openai@sha256:befccf0e7e4089aa23926bb6f887a85c0d46c2a99e6de5c5ffdf5cb7957c5b34"  # ragl-vllm-runtime, main runs since P0.1 revision
+  serving_runtime_image_accel: "thedblaster/ragl-serving@sha256:daac2927b6b43cfe49075cabb092042461cf28ca4100aabad5467e2c772e813c"  # -accel (T07)
+  training_image: "ragl-train:latest, built per host (pins: torch 2.14.0+cu126, transformers 4.57.3, datasets 4.8.5, accelerate 1.8.0, minio 7.2.15)"
+
+model_store:
+  type: seaweedfs              # chrislusf/seaweedfs:4.48, hostPath on serving-master; Service still named "minio" (STATUS §2)
+  endpoint: "http://minio.minio.svc.cluster.local:9000"
+  external_endpoint: ""       # fill: kubectl get svc -n minio
+  bucket: ragl-models
+  checkpoint_bucket: ragl-checkpoints
+
+gpu_classes:
+  - class_id: H
+    model: "RTX 3090"
+    vram_gb: 24
+    tdp_w: 350            # reference spec; per-node enforced limits differ, see nodes[].power_limit_w
+    cuda_compute: "8.6"
+  - class_id: M
+    model: "RTX 2080 Ti"
+    vram_gb: 11
+    tdp_w: 250            # measured: nvidia-smi -q -d POWER, Default/Current Power Limit (2026-10-08)
+    cuda_compute: "7.5"
+
+# Each node needs an `ssh: {host, port, user[, jump: user@host:port]}` entry; the lab's
+# endpoints are not published. Key: $SSH_KEY (default ~/.ssh/id_ed25519).
+# Scripts reach nodes only via node_ssh / node_scp in scripts/lib/ssh.sh.
+nodes:
+  - hostname: serving-worker-gpu-1
+    power_limit_w: 390        # rev1 2026-12-02: card replaced (GPU-ee63fa3b → GPU-e1714f0e), was 370
+    os: "Ubuntu 24.04.3 LTS"
+    host_type: "kvm VM, QEMU vCPU (no AVX/FMA), virtio NIC, QEMU disk"
+    gpu_class: H
+    gpu_id: "0"               # nvidia-smi index on the host
+    roles: [training, serving]
+
+  - hostname: serving-worker-gpu-2
+    power_limit_w: 420        # measured default limit (nvidia-smi), testbed-spec 2026-10-18
+    os: "Ubuntu 24.04.5 LTS"
+    host_type: "kvm VM, QEMU vCPU (no AVX/FMA), virtio NIC, QEMU disk"
+    gpu_class: H
+    gpu_id: "0"
+    roles: [training, serving]
+
+  # RTX 2080 Ti, joined 2026-10-07.
+  # gpu_classes entry for M is added by T02.
+  - hostname: serving-worker-gpu-3
+    power_limit_w: 250        # measured default limit (nvidia-smi), testbed-spec 2026-10-18
+    os: "Ubuntu 24.04.5 LTS"
+    host_type: "bare metal, i5-10400, 1 GbE r8169, WD SN530 NVMe"
+    gpu_class: M
+    gpu_id: "0"
+    roles: [training, serving]
+
+# Non-GPU hosts reachable via node_ssh only (live_run.py --load-node). Kept out of nodes[]:
+# scripts loop over nodes[] as GPU nodes.
+load_nodes:
+  - hostname: serving-master    # also runs the control plane (etcd, kube-apiserver)
+
+models:
+  serving:
+    # serving[0] = the main-run model every script defaults to. P0.1 revision (2026-10-19):
+    # vLLM (k8s/ragl-vllm-runtime.yaml, serving_runtime_image_vllm) + qwen25-3b fp16, workload w2.
+    # 3.09B params: fp32 ≈ 11.5 GiB > 11 GiB RTX 2080 Ti (χ=0 OOM); bf16 χ=0 on Turing (P0.5).
+    # Name has no dot: it becomes part of ISVC names and the S3 prefix.
+    - name: "qwen25-3b"
+      source: huggingface
+      precision: fp16
+      runtime: vllm
+      workload: w2
+      size_gb: 6.2
+      task: text-generation
+      hf_repo: "Qwen/Qwen2.5-3B-Instruct"
+      hf_revision: "aa8e72537993ba99e69dfaafa59ed015b17504d1"   # 2026-10-11, ungated
+    # Old main-run model (T03–T08, HF transformers runtime, workload w1). Kept for the
+    # compatibility matrix's runtime axis and the old-setup profiles (profiles/<class>/old-setup/).
+    - name: "distilgpt2"
+      source: huggingface
+      precision: fp32   # must match MODEL_DTYPE in k8s/isvc-ragl-template.yaml
+      runtime: transformers
+      workload: w1
+      size_gb: 0.35
+      task: text-generation
+      hf_repo: "distilbert/distilgpt2"
+      hf_revision: "2290a62682d06624634c1f46a6ad5be0f47f38aa"   # staged by scripts/upload-serving-model.sh
+
+  training:
+    - name: "distilbert-base-uncased"
+      framework: pytorch
+      dataset: imdb
+      hf_revision: ""         # fill: pin commit SHA after first download
+      batch_size: 32          # P0.1 revision (2026-10-19); old-setup numbers used 4
+
+experiment:
+  concurrency_levels: [1, 2, 3]   # 3 = all GPU nodes; P0.2 ran 2 and 3 with the staging lock
+  profile_repetitions: 10
+  slo_target_p95_ms: 500     # TTFT p95; w2 also binds ITL p95 100 ms (workloads/w2.yaml slo, P0.4)
+  warmup_request_count: 10    # consecutive successful requests = warmup complete
+  cuda_fence_poll_interval_s: 1
+  cuda_fence_stable_polls: 3  # must be clean this many times in a row

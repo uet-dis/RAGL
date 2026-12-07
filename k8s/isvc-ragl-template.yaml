@@ -1,0 +1,91 @@
+---
+# RAGL InferenceService template — whole-GPU, S3-staged model weights.
+# Expand and apply: envsubst < isvc-ragl-template.yaml | kubectl --context=serving-cluster apply -f -
+#
+# Required env vars:
+#   RAGL_MODEL_NAME        e.g. distilgpt2
+#   RAGL_NAMESPACE         ragl (default namespace for all experiment resources)
+#   RAGL_SA_NAME           e.g. ragl-s3-sa  (ServiceAccount with ragl-minio-s3-secret)
+#   RAGL_MINIO_BUCKET      e.g. ragl-models
+#   RAGL_RECALL_START_NS   timestamp from emit_event recall_signal (for latency math)
+#   RAGL_ISVC_NAME         e.g. ragl-distilgpt2 (distinct per concurrent handoff)
+#   RAGL_NODE              node just handed over, e.g. serving-worker-gpu-2. Without the
+#                          pin the scheduler may place the pod on any free GPU node, so the
+#                          trace would no longer describe the GPU that was handed over.
+#
+# Differences from existing serving-poc ISVCs:
+#   - Whole physical GPU: nvidia.com/gpu 1 with 100% HAMi memory and cores
+#   - storageUri pulls weights from the S3 store via storage-initializer (measures b_i)
+#   - Uses ragl-transformers-runtime (k8s/ragl-transformers-runtime.yaml): the poc runtime
+#     with dependencies baked into the image, so no pip install inside w_i
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: ${RAGL_ISVC_NAME}
+  namespace: ${RAGL_NAMESPACE}
+  annotations:
+    ragl.experiment/recall-start-ns: "${RAGL_RECALL_START_NS}"
+spec:
+  predictor:
+    serviceAccountName: ${RAGL_SA_NAME}
+    nodeSelector:
+      kubernetes.io/hostname: ${RAGL_NODE}
+    runtimeClassName: nvidia
+    model:
+      modelFormat:
+        name: custom-transformers
+      runtime: ragl-transformers-runtime
+      storageUri: "s3://${RAGL_MINIO_BUCKET}/${RAGL_MODEL_NAME}"
+      env:
+        # The storage-initializer copies s3://.../${RAGL_MODEL_NAME} into /mnt/models; load from
+        # that path. A bare hub id would make the runtime fetch from huggingface.co and the
+        # staging time b_i would measure the internet, not the S3 store. Offline mode makes a
+        # missing or incomplete upload fail loudly instead.
+        - name: MODEL_NAME
+          value: /mnt/models
+        - name: MODEL_REVISION
+          value: ""
+        - name: MODEL_TASK
+          value: "text-generation"
+        - name: MODEL_LABEL
+          value: "ragl-${RAGL_MODEL_NAME}"
+        - name: HF_HUB_OFFLINE
+          value: "1"
+        # Serving precision for all main runs (decided 2026-10-06, STATUS.md §2b). Pinned
+        # explicitly rather than relying on the transformers default. Phase 1 pass 3 overrides
+        # it per probe to fill the compatibility matrix.
+        - name: MODEL_DTYPE
+          value: "fp32"
+      ports:
+        - containerPort: 8000
+          protocol: TCP
+      resources:
+        requests:
+          cpu: "2"
+          memory: "4Gi"
+          nvidia.com/gpu: "1"
+        limits:
+          cpu: "4"
+          memory: "8Gi"
+          nvidia.com/gpu: "1"
+          # HAMi splits each GPU into 10 slots; without these a slot is shared. Asking for
+          # 100% of memory and cores makes HAMi place the pod only on a GPU nobody else holds.
+          nvidia.com/gpumem-percentage: "100"
+          nvidia.com/gpucores: "100"
+      startupProbe:
+        httpGet:
+          path: /health
+          port: 8000
+        periodSeconds: 5
+        failureThreshold: 180
+      readinessProbe:
+        httpGet:
+          path: /health
+          port: 8000
+        periodSeconds: 10
+      livenessProbe:
+        httpGet:
+          path: /health
+          port: 8000
+        periodSeconds: 30
+        failureThreshold: 3

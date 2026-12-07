@@ -1,0 +1,106 @@
+---
+# S3 object store for RAGL model weights + checkpoints.
+# Shared by all GPU worker nodes; creates the serial b_i staging bottleneck the paper models.
+# No Helm operator — raw manifests applied via: kubectl apply -f minio-standalone.yaml
+#
+# Backend: SeaweedFS (Apache-2.0, official image chrislusf/seaweedfs). MinIO stopped
+# publishing community images in late 2025, so the upstream image is no longer pullable.
+# SeaweedFS speaks S3, so the minio Python SDK used by the scripts works unchanged.
+# The namespace and Service keep the name "minio" so the inventory endpoint
+# (minio.minio.svc.cluster.local:9000) and the scripts don't change.
+#
+# Credentials: minioadmin/minioadmin (experiment-only; not exposed externally).
+# Buckets created by phase0-setup.sh after deployment.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: minio
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: s3-config
+  namespace: minio
+data:
+  s3.json: |
+    {
+      "identities": [
+        {
+          "name": "admin",
+          "credentials": [{ "accessKey": "minioadmin", "secretKey": "minioadmin" }],
+          "actions": ["Admin", "Read", "List", "Tagging", "Write"]
+        }
+      ]
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: minio
+  namespace: minio
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate   # single hostPath data dir: never run two pods against it
+  selector:
+    matchLabels:
+      app: minio
+  template:
+    metadata:
+      labels:
+        app: minio
+    spec:
+      # The cluster has no CSI driver, so data lives on the master's local disk. The master
+      # hosts the store so object I/O doesn't compete with the GPU nodes being measured.
+      nodeSelector:
+        kubernetes.io/hostname: serving-master
+      containers:
+        - name: seaweedfs
+          image: chrislusf/seaweedfs:4.48@sha256:4e61d15fd35994cb1e43e1e553dff106794841fd9a99ade2fc8c8bfce4d7872d
+          args:
+            - server
+            - -dir=/data
+            - -ip.bind=0.0.0.0
+            - -s3
+            - -s3.port=9000
+            - -s3.config=/etc/seaweedfs/s3.json
+          ports:
+            - containerPort: 9000
+              name: api
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: s3-config
+              mountPath: /etc/seaweedfs
+              readOnly: true
+          readinessProbe:
+            tcpSocket:
+              port: 9000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: 9000
+            initialDelaySeconds: 20
+            periodSeconds: 30
+      volumes:
+        - name: data
+          hostPath:
+            path: /var/lib/ragl-minio
+            type: DirectoryOrCreate
+        - name: s3-config
+          configMap:
+            name: s3-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: minio
+  namespace: minio
+spec:
+  selector:
+    app: minio
+  ports:
+    - name: api
+      port: 9000
+      targetPort: 9000
