@@ -24,12 +24,6 @@ self-hosted SeaweedFS S3 store; 2× RTX 3090 (class H) + 1× RTX 2080 Ti (class 
 `runs/<id>/make_spec.py` builds each plan from the measured profiles and writes
 `runs/<id>/plans/*.json` and `spec.json` (randomized run order, arrival seed 1000 + r).
 
-> **Disclaimer — synthetic results.** The planner and its offline timing model in this repo
-> (`planner/`) were reimplemented for the physical testbed. They are **not** the simulator that
-> produced the paper's original CPU-only synthetic runs (Tables nominal and stress, the staging
-> sweep, the planner-overhead study, the 32 deterministic tests), and running them will not
-> reproduce those numbers. That simulator and its generator configuration are not included.
-
 Profiling outputs and operator logs are not included. Code comments mention internal design
 notes (`STATUS.md`, `CONTRACTS.md`, `todo.md`) that are not published.
 
